@@ -724,3 +724,172 @@ pre {
     width: 39%;
   }
 }
+.galleryEntry,
+.gallery {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #e8e4f8;
+  margin: 12px 0;
+  padding: 16px 20px;
+  width: 100%;
+}
+.galleryEntry {
+  justify-content: flex-start;
+  color: #644cd1;
+  font-weight: 650;
+  gap: 12px;
+}
+.galleryEntry small {
+  font-weight: 400;
+}
+.galleryEntry svg:last-child {
+  margin-left: auto;
+}
+.sheet {
+  margin: 18px auto;
+}
+.enlarge {
+  display: block;
+  width: 100%;
+  border: 1px solid #dfdfea;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.enlarge > span,
+.tools,
+.enlarge small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.enlarge > span {
+  justify-content: space-between;
+  background: #f6f5fe;
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.enlarge small {
+  color: #7053de;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sheet img,
+.sheet svg:not(.lucide) {
+  width: 100%;
+  display: block;
+  max-height: none;
+  margin: 0 auto;
+  height: auto;
+}
+.sheet dialog {
+  width: 96vw;
+  max-width: 1500px;
+  max-height: 96dvh;
+  border: 0;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.sheet dialog::backdrop {
+  background: #141125db;
+}
+.tools {
+  justify-content: center;
+  height: 56px;
+  gap: 18px;
+}
+.tools button {
+  min-width: 42px;
+  height: 40px;
+  background: #f4f1ff;
+  border-radius: 9px;
+  padding: 5px 10px;
+}
+.pan {
+  overflow: auto;
+  max-height: calc(96dvh - 56px);
+  overscroll-behavior: contain;
+}
+.tbl {
+  overflow: auto;
+  margin: 18px 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.tbl table {
+  border-collapse: collapse;
+  width: 100%;
+  line-height: 1.65;
+  text-align: left;
+}
+.tbl th,
+.tbl td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.tbl th {
+  background: #f0edff;
+  color: #473582;
+  white-space: nowrap;
+}
+.tbl td:first-child {
+  font-weight: 550;
+}
+.tbl tr:nth-child(odd) td {
+  background: #fafaff;
+}
+.study details {
+  margin: 16px 0;
+  padding: 12px;
+  color: #5846a9;
+}
+.gallery summary {
+  font-weight: 600;
+}
+.pseudo {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  .tbl td,
+  .tbl th {
+    font-size: 13px;
+    padding: 8px 6px;
+  }
+  .galleryEntry {
+    padding: 13px;
+    gap: 6px;
+  }
+  .galleryEntry small {
+    font-size: 12px;
+  }
+  .study details {
+    padding: 10px 6px;
+  }
+  .enlarge > span {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .study .gallery {
+    padding: 14px 12px;
+  }
+  .tools {
+    gap: 6px;
+  }
+}
+.tbl:has(tr:first-child th:only-child) td:first-child,
+.tbl:has(th:nth-child(3):last-child) td:first-child {
+  min-width: 4em;
+}
+.tbl:has(th:nth-child(10)) td,
+.tbl:has(th:nth-child(10)) th {
+  padding-inline: 5px;
+  text-align: center;
+}

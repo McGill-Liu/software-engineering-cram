@@ -1,3 +1,4 @@
+import { Gallery, Question, Solution, Figure } from "./Materials";
 import Sprint from "./Sprint";
 import Exam from "./Exam";
 import React, { useState } from "react";
@@ -37,7 +38,7 @@ const nav = ["学习路线", "题库练习", "错题本", "复习提纲"],
 function App() {
   const [state, set] = useState(() => JSON.parse(localStorage.seV1 || "{}")),
     [page, P] = useState(0),
-    [id, I] = useState(-1),
+    [id, I] = useState(location.hash === "#figures" ? -4 : -1),
     [step, S] = useState(0),
     [choice, C] = useState(null),
     [open, O] = useState([0]),
@@ -58,7 +59,13 @@ function App() {
         ? state.last
         : Math.max(next, 0);
   const go = (i = -1, s = 0, p = page) => {
-    if (id === -3 && i >= 0) sessionStorage.fromSprint = "1";
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + (i === -4 ? "#figures" : ""),
+    );
+    if (id === -4 && i >= 0) sessionStorage.fromSprint = "gallery";
+    else if (id === -3 && i >= 0) sessionStorage.fromSprint = "1";
     else delete sessionStorage.fromSprint;
     I(i);
     P(p);
@@ -144,7 +151,9 @@ function App() {
         </div>
       </header>
       <main>
-        {id === -3 ? (
+        {id === -4 ? (
+          <Gallery go={go} />
+        ) : id === -3 ? (
           <Sprint go={go} />
         ) : id === -2 ? (
           <Exam back={() => go()} />
@@ -152,10 +161,22 @@ function App() {
           <div className="study">
             <button
               className="back"
-              onClick={() => go(sessionStorage.fromSprint ? -3 : -1)}
+              onClick={() =>
+                go(
+                  sessionStorage.fromSprint === "gallery"
+                    ? -4
+                    : sessionStorage.fromSprint
+                      ? -3
+                      : -1,
+                )
+              }
             >
               <ArrowLeft size={17} />
-              {sessionStorage.fromSprint ? "考前速记" : nav[page]}
+              {sessionStorage.fromSprint === "gallery"
+                ? "画图题速览"
+                : sessionStorage.fromSprint
+                  ? "考前速记"
+                  : nav[page]}
             </button>
             <section>
               <div className="between">
@@ -202,14 +223,7 @@ function App() {
               ) : step === 1 ? (
                 <>
                   <h3>第二次线下课 · 第 {n} 页</h3>
-                  <p>
-                    {n === 27
-                      ? src[0][26].split(" 首先")[0]
-                      : n === 30
-                        ? "旅游价格折扣分类如下，请用判定表表达算法。\n7–9 月、12 月　≤20 张折扣 5%，>20 张折扣 15%\n其他月份　　　≤20 张折扣 20%，>20 张折扣 30%"
-                        : src[0][n - 1]}
-                  </p>
-                  {pic && <img src={"./p" + pic + ".png"} alt="课件题图" />}
+                  <Question n={n} pic={pic} />
                   <textarea
                     placeholder="写下你的答案或画图思路，图形题建议同步在纸上作图。草稿自动保存在本机。"
                     value={cur.text || ""}
@@ -227,19 +241,25 @@ function App() {
                       <p>{cur.text}</p>
                     </details>
                   )}
-                  <h3>参考答案</h3>
-                  {[30, 50].includes(n) ? (
+                  <Solution
+                    n={n}
+                    answer={answer}
+                    end={(L[id + 1]?.[0] || 52) - 1}
+                    ansPic={ansPic}
+                  />
+                  {[7, 22, 32].includes(n) && (
                     <>
-                      <pre>{answer}</pre>
-                      <small>小屏幕可左右滑动表格</small>
+                      <h3>
+                        补充示意 ·{" "}
+                        {n === 7
+                          ? "E-R 图部分属性"
+                          : n === 22
+                            ? "监护系统数据流图"
+                            : "按题干修正的盒图"}
+                      </h3>
+                      <Diagram n={n} />
                     </>
-                  ) : (
-                    <p className="solution">{answer}</p>
                   )}
-                  {ansPic && (
-                    <img src={"./p" + ansPic + ".png"} alt="课件参考图" />
-                  )}
-                  <Diagram n={n} />
                   <div className="note">
                     <b>易错提醒</b>
                     <p>{tip}</p>
@@ -331,6 +351,11 @@ function App() {
               </div>
               <img src="./books.svg" alt="" />
             </div>
+            <button className="galleryEntry" onClick={() => go(-4)}>
+              <GitFork size={21} />
+              画图题速览 <small>原图 · 表格 · 补充类图</small>
+              <ChevronRight size={18} />
+            </button>
             <div className="grid">
               <div>
                 <div className="between heading">
@@ -476,18 +501,11 @@ function App() {
                   x && x.toLowerCase().includes(q.toLowerCase()) ? (
                     <details key={ref + "-" + i}>
                       <summary>
-                        第 {i + 1} 页　{x.slice(0, 29)}
+                        第 {i + 1} 页　{x.split("\n")[0].slice(0, 29)}
                         {x.length > 29 ? "…" : ""}
                       </summary>
-                      <p>
-                        {x
-                          .replace(
-                            /(答：|关键点：|[一二三]、|简答样题|填空样题)/g,
-                            "\n$1",
-                          )
-                          .replace(/。/g, "。\n")
-                          .trim()}
-                      </p>
+                      <Figure book={ref} page={i + 1} />
+                      <p>{x}</p>
                     </details>
                   ) : null,
                 )}
@@ -560,13 +578,6 @@ function Diagram({ n }) {
           </div>
         </article>
       </div>
-    );
-  if (n === 48)
-    return (
-      <pre>
-        本科生 ──▷ 学生　　讲师 ──▷ 教师\n学生 1 ── 0..* 选课记录 0..* ── 1
-        课程\n教师 0..* ────── 授课 ────── 0..* 课程
-      </pre>
     );
   if (n !== 22) return null;
   return (
