@@ -40,7 +40,11 @@ function App() {
   const [state, set] = useState(() => JSON.parse(localStorage.seV1 || "{}")),
     [page, P] = useState(0),
     [id, I] = useState(
-      location.hash === "#figures" ? -4 : location.hash === "#recall" ? -3 : -1,
+      location.hash === "#figures"
+        ? -4
+        : ["#draw", "#recall"].includes(location.hash)
+          ? -3
+          : -1,
     ),
     [step, S] = useState(0),
     [choice, C] = useState(null),
@@ -67,7 +71,13 @@ function App() {
       "",
       location.pathname +
         location.search +
-        (i === -4 ? "#figures" : i === -3 ? "#recall" : ""),
+        (i === -4
+          ? "#figures"
+          : i === -7
+            ? "#draw"
+            : i === -3
+              ? "#recall"
+              : ""),
     );
     if (id === -4 && i >= 0) sessionStorage.fromSprint = "gallery";
     else if (id === -5 && i >= 0) sessionStorage.fromSprint = "1";
@@ -159,7 +169,7 @@ function App() {
       <main>
         {id === -4 ? (
           <Gallery go={go} />
-        ) : id === -3 || id === -6 ? (
+        ) : id === -7 || id === -3 || id === -6 ? (
           <Recall go={go} state={state} save={save} review={id === -6} />
         ) : id === -5 ? (
           <Sprint go={go} />
@@ -361,6 +371,11 @@ function App() {
               </div>
               <img src="./books.svg" alt="" />
             </div>
+            <button className="galleryEntry" onClick={() => go(-7)}>
+              <NotebookPen size={21} />
+              画图题专项 <small>14 练 · 手绘与背图</small>
+              <ChevronRight size={18} />
+            </button>
             <button className="galleryEntry" onClick={() => go(-4)}>
               <GitFork size={21} />
               画图题速览 <small>原图 · 表格 · 补充类图</small>

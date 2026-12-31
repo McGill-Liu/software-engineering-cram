@@ -1,3 +1,4 @@
+import { Draw, drawings } from "./Draw";
 import React, { useState } from "react";
 import { Figure } from "./Materials";
 import { lessons } from "./data";
@@ -75,6 +76,7 @@ export const deck = raw.split("\n#\n").flatMap((s, t) =>
     return { id: t + "-" + j, t, p: +p, q, a, b, c, line };
   }),
 );
+deck.push(...drawings);
 const pics = {
   4: [8, 9, 16],
   5: [19],
@@ -89,15 +91,22 @@ const pics = {
 };
 export default function Recall({ go, state, save, review }) {
   const marks = state.cards || {},
-    [type, T] = useState(review ? 3 : (state.kind ?? 1)),
+    [type, T] = useState(
+      review ? 3 : location.hash === "#draw" ? 4 : (state.kind ?? 1),
+    ),
     [choice, C] = useState(null),
     [shown, S] = useState(false);
   const pool = deck.filter((x) =>
     type === 3 ? marks[x.id] === "miss" : x.t === type,
   );
   const pending = pool.filter((x) => type === 3 || !marks[x.id]);
-  const card = pending.find((x) => x.id === state.cursor?.[type]) || pending[0];
+  const [manual, select] = useState(null);
+  const card =
+    (type === 4 && pool.find((x) => x.id === manual)) ||
+    pending.find((x) => x.id === state.cursor?.[type]) ||
+    pending[0];
   const clear = () => {
+    select(null);
     C(null);
     S(false);
   };
@@ -110,7 +119,7 @@ export default function Recall({ go, state, save, review }) {
     const next = pending[(pending.indexOf(card) + 1) % pending.length];
     save({
       cards: { ...marks, [card.id]: ok ? "ok" : "miss" },
-      cursor: { ...state.cursor, [type]: next.id },
+      cursor: { ...state.cursor, [type]: next?.id },
     });
     clear();
     window.scrollTo(0, 0);
@@ -128,6 +137,11 @@ export default function Recall({ go, state, save, review }) {
             key={k}
             className={type === i ? "selected" : ""}
             onClick={() => {
+              history.replaceState(
+                null,
+                "",
+                location.pathname + location.search + "#recall",
+              );
               T(i);
               clear();
               if (i !== 3) save({ kind: i });
@@ -137,77 +151,129 @@ export default function Recall({ go, state, save, review }) {
           </button>
         ))}
       </div>
+      <button
+        className={"galleryEntry " + (type === 4 ? "picked" : "")}
+        onClick={() => {
+          clear();
+          T(4);
+          history.replaceState(
+            null,
+            "",
+            location.pathname + location.search + "#draw",
+          );
+        }}
+      >
+        画图题专项 · 14 练 <small>看题 → 画图 → 对照</small>
+      </button>
+      {type === 4 && (
+        <select
+          aria-label="选图练习"
+          className="option"
+          value={card?.id || ""}
+          onChange={(e) => {
+            clear();
+            select(e.target.value);
+          }}
+        >
+          <option value="" disabled>
+            任选一题重画
+          </option>
+          {drawings.map((x) => (
+            <option key={x.id} value={x.id}>
+              {marks[x.id] === "ok"
+                ? "✓ "
+                : marks[x.id] === "miss"
+                  ? "待复习 "
+                  : ""}
+              {x.q}
+            </option>
+          ))}
+        </select>
+      )}
       {card ? (
         <section key={card.id}>
           <div className="between">
             <label>
-              {kinds[card.t]} · {card.p < 0 ? "第二次" : "第三次"}线下课 P{page}
+              {kinds[card.t] || "画图"} · {card.p < 0 ? "第二次" : "第三次"}
+              线下课 P{page}
             </label>
             <small>
               剩 {pending.length} / {pool.length}
             </small>
           </div>
           <h3>{card.q}</h3>
-          {options.map((_, j) => {
-            const k = (j + offset) % 3;
-            return (
-              <button
-                key={j}
-                disabled={shown}
-                aria-pressed={choice === k}
-                className={
-                  "option " +
-                  (shown && k === 0
-                    ? "right"
-                    : choice === k
-                      ? shown
-                        ? "bad"
-                        : "picked"
-                      : "")
-                }
-                onClick={() => C(k)}
-              >
-                {"ABC"[j]}　{options[k]}
-              </button>
-            );
-          })}
-          {shown ? (
+          {card.t === 4 ? (
+            <Draw
+              card={card}
+              page={page}
+              shown={shown}
+              reveal={() => S(true)}
+              rate={rate}
+            />
+          ) : (
             <>
-              <div className="note">
-                <label>
-                  {choice === null
-                    ? "答案"
-                    : choice === 0
-                      ? "答对了"
-                      : "再记一次"}{" "}
-                  · {"ABC"[(3 - offset) % 3]}
-                </label>
-                <p>
-                  <b>{card.line || card.a}</b>
-                </p>
-              </div>
-              <div className="actions">
-                <button onClick={() => rate(false)}>
-                  {type === 3 ? "还没记住 · 保留" : "没记住 · 加入错题本"}
+              {options.map((_, j) => {
+                const k = (j + offset) % 3;
+                return (
+                  <button
+                    key={j}
+                    disabled={shown}
+                    aria-pressed={choice === k}
+                    className={
+                      "option " +
+                      (shown && k === 0
+                        ? "right"
+                        : choice === k
+                          ? shown
+                            ? "bad"
+                            : "picked"
+                          : "")
+                    }
+                    onClick={() => C(k)}
+                  >
+                    {"ABC"[j]}　{options[k]}
+                  </button>
+                );
+              })}
+              {shown ? (
+                <>
+                  <div className="note">
+                    <label>
+                      {choice === null
+                        ? "答案"
+                        : choice === 0
+                          ? "答对了"
+                          : "再记一次"}{" "}
+                      · {"ABC"[(3 - offset) % 3]}
+                    </label>
+                    <p>
+                      <b>{card.line || card.a}</b>
+                    </p>
+                  </div>
+                  <div className="actions">
+                    <button onClick={() => rate(false)}>
+                      {type === 3 ? "还没记住 · 保留" : "没记住 · 加入错题本"}
+                    </button>
+                    <button className="primary" onClick={() => rate(true)}>
+                      记住了 →
+                    </button>
+                  </div>
+                  {pics[-card.p] && (
+                    <details>
+                      <summary>看课件原图</summary>
+                      {pics[-card.p].map((p) => (
+                        <Figure page={p} key={p} />
+                      ))}
+                    </details>
+                  )}
+                </>
+              ) : (
+                <button className="primary reveal" onClick={() => S(true)}>
+                  揭晓答案
                 </button>
-                <button className="primary" onClick={() => rate(true)}>
-                  记住了 →
-                </button>
-              </div>
-              {pics[-card.p] && (
-                <details>
-                  <summary>看课件原图</summary>
-                  {pics[-card.p].map((p) => (
-                    <Figure page={p} key={p} />
-                  ))}
-                </details>
               )}
             </>
-          ) : (
-            <button className="primary reveal" onClick={() => S(true)}>
-              揭晓答案
-            </button>
-          )}
+          )}{" "}
         </section>
       ) : (
         <section>
