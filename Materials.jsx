@@ -102,11 +102,30 @@ export function Table({ rows }) {
 }
 export function Question({ n, pic }) {
   let x = src[0][n - 1];
-  if (n === 27) x = x.split(" 首先")[0];
-  if (n === 30) x = "请用判定表表达下列旅游价格折扣逻辑。";
+  x = x.replace(/^第\d+章[-－]应用题[-－]\d+\s*/, "");
+
   if (n === 37) x = x.split("\n")[0];
-  if (n === 25) x = x.replace("已知：", "\n已知").replace(/； /g, "。\n");
-  if (n === 46) x = x.replace(/ (\(1\)|\(2\)|已知|公式中)/g, "\n$1");
+  if (n === 25)
+    x = x
+      .replace(/已知[：:]/, "\n")
+      .replace(/；\s*/g, "\n")
+      .replaceAll("数据组成", "");
+  if (n === 46) x = x.replace(/\s*(\(1\)|\(2\)|已知|公式中)/g, "\n$1");
+  if (n === 22) x = x.replace(/\s*功能([12])：/g, "\n$1. ");
+  if (n === 42)
+    x = x
+      .replace(/ 每笔| 手续费| 转账成功/g, (s) => "\n" + s.trim())
+      .replace("请用", "\n请用");
+  if (n === 27) x = x.split(/\s*(?:首先|先判断|先判定|先确定|先识别)/)[0];
+  if (n === 30)
+    x = src[0][29].split(/\s+旅游时间/)[0].replace(/^第.*?表\s+/, "");
+  x = x
+    .replace(
+      /\s*(请用|请说明|请根据|请指出|请分析|你打算|你选择|你会选)/g,
+      "\n$1",
+    )
+    .replace(/(。|？)\s*\n/g, "$1\n")
+    .trim();
   return (
     <>
       {[32, 35].includes(n) ? (
@@ -144,26 +163,13 @@ export function Question({ n, pic }) {
           }
         />
       )}
-      {n === 37 ? (
-        <Figure page={37} />
-      ) : (
-        <details>
-          <summary>查看原题版式 · 第 {n} 页</summary>
-          <Figure page={n} />
-          {n === 27 && <Figure page={28} />}
-        </details>
-      )}
+      {n === 37 && <Figure page={37} />}
     </>
   );
 }
 export function Classes() {
   return (
     <>
-      <h3>课件分类 · 第 49 页</h3>
-      <p>
-        原页说明“逻辑上分类合理即可”。课件给出的是分类列表，没有画完整的 UML
-        类图。
-      </p>
       <Table
         rows={[
           "类|分类|进一步细分",
@@ -175,11 +181,7 @@ export function Classes() {
         ]}
       />
       <p>还可根据需要增加院系、上课时段等类。</p>
-      <Figure page={49} />
-      <h3>补充示例 · 考场上怎么画</h3>
-      <p>
-        下面用空心三角指向父类。为避免把不同分类标准混在一起，教师仅按职称举例。
-      </p>
+      <p>以下类图根据第 49 页的分类补绘，空心三角指向父类。</p>
       <Figure name="UML 类图 · 根据课件分类绘制">
         <svg viewBox="0 0 500 470">
           {[
@@ -278,29 +280,31 @@ const grids = {
     "最迟 L|0|12|10|15|19|22|24|29|38",
   ],
 };
-export function Solution({ n, answer, end, ansPic }) {
+export function Solution({ n, answer, ansPic }) {
   const figures =
     {
-      7: [8, 9, 10, 15, 16, 17],
+      7: [8, 9, 16],
       22: [23, 24],
       27: [29],
       30: [31],
       32: [34],
       37: [39],
+      50: [51],
     }[n] || [];
   const text =
     {
-      30: "Y 表示条件成立，N 表示不成立。每一列是一种组合，只能勾选一个折扣。",
-      37: answer.split("\n")[0],
-      40: "依次检查输入个数、正数、三角形成立条件和等腰条件。",
-      42: answer.split("\n").at(-1),
+      30: "四列的折扣依次是 15%、5%、30%、20%。",
+      37: "环形复杂度为 12 − 9 ＋ 2 ＝ 5。下面列出一组覆盖五条独立路径的测试数据。",
+      40: "至少两边相等且能构成三角形时，判为等腰三角形。",
+      42: "合法金额为 100 至 50000 的整数。下表列出各组输入的预期结果。",
       44: answer.split("\n")[0],
-      50: answer.split("\n事件")[0],
+      46: "（1）开始时估计有 80 个错误。\n（2）甲已改正 20 个，还要改正 50 个。",
+      50: answer.split("\n").at(-1),
+      32: answer.replace(/盒图.*如下。/, ""),
     }[n] || answer;
   if (n === 48) return <Classes />;
   return (
     <>
-      <h3>{n === 37 ? "补充解法 · 五条基路径" : "答题要点 · 整理版"}</h3>
       {n === 27 ? (
         <Table
           rows={[
@@ -314,12 +318,6 @@ export function Solution({ n, answer, end, ansPic }) {
         <p>{text}</p>
       )}
       {grids[n] && <Table rows={grids[n]} />}
-      {n === 50 && (
-        <p>
-          <b>{answer.split("\n").at(-1)}</b>
-        </p>
-      )}
-      {[37, 44].includes(n) && <p>{answer.split("\n").at(-1)}</p>}
       {ansPic && (
         <Figure
           file={"./p" + ansPic + ".png"}
@@ -337,48 +335,6 @@ export function Solution({ n, answer, end, ansPic }) {
         .map((p) => (
           <Figure page={p} key={p} />
         ))}
-      <details>
-        <summary>
-          {n === 7 ? "查看课件反例与注意事项" : "对照课件原页"} · 第 {n + 1}
-          {end > n + 1 ? "–" + end : ""} 页
-        </summary>
-        {Array.from({ length: end - n }, (_, j) => n + 1 + j).map((p) => (
-          <Figure page={p} key={p} />
-        ))}
-      </details>
     </>
-  );
-}
-export function Gallery({ go }) {
-  return (
-    <div className="study">
-      <button className="back" onClick={() => go()}>
-        ← 学习路线
-      </button>
-      <h1>画图题速览</h1>
-      <p>点开题目看原图，点图片放大。反例仅用于找错。</p>
-      {[
-        [3, "银行储蓄 · 数据流图与 E-R 图", [8, 9, 10, 15, 16, 17]],
-        [4, "复印机 · 状态转换图", [19]],
-        [6, "病人监护 · 数据流图", [23, 24]],
-        [7, "库存管理 · 数据守恒找错", [25]],
-        [8, "工资支付 · 变换流与 H 图", [28, 29]],
-        [9, "旅游折扣 · 判定表", [30, 31]],
-        [10, "伪代码 · 流程图与盒图", [32, 33, 34]],
-        [12, "基本路径 · 盒图与程序流图", [37, 39]],
-        [17, "大学选课 · 课件分类与补充类图", []],
-        [18, "PERT · 关键路径与时间表", [50, 51]],
-        [3, "银行储蓄 · 反例与注意事项", [11, 12, 13, 14]],
-      ].map(([i, t, pp]) => (
-        <details className="gallery" key={t}>
-          <summary>{t}</summary>
-          {i === 17 ? <Classes /> : pp.map((p) => <Figure key={p} page={p} />)}
-          {i === 10 && <p>课件盒图写成了 h，按题干和流程图应为 n。</p>}
-          <button className="primary" onClick={() => go(i, 2)}>
-            查看详细解析
-          </button>
-        </details>
-      ))}
-    </div>
   );
 }

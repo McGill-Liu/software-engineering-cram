@@ -1,6 +1,5 @@
 import { guides } from "./guides";
 import React, { useRef, useState } from "react";
-import { Classes, Figure, Question } from "./Materials";
 export const drawings = [
   [
     4,
@@ -132,16 +131,15 @@ function Pad() {
     </details>
   );
 }
-export function Draw({ card, page, shown, reveal }) {
+export function Draw({ card }) {
   const [cue, ...steps] = guides[drawings.indexOf(card)];
   const [words, why] = cue.split("|");
   const [count, setCount] = useState(1);
 
   return (
     <>
-      <Question n={page} pic={{ 25: 221157, 27: 746672, 50: 782166 }[page]} />
-      <details className="guide" open>
-        <summary>跟着画 · {steps.length} 步</summary>
+      <details className="guide">
+        <summary>分步提示 · {steps.length} 步</summary>
         <div className="clues">
           {words.split("、").map((word) => (
             <b key={word}>{word}</b>
@@ -164,19 +162,6 @@ export function Draw({ card, page, shown, reveal }) {
         )}
       </details>
       <Pad />
-      {shown ? (
-        <>
-          {page === 48 ? (
-            <Classes />
-          ) : (
-            card.images.map((p) => <Figure page={p} key={p} />)
-          )}
-        </>
-      ) : (
-        <button className="primary reveal" onClick={reveal}>
-          揭晓参考答案
-        </button>
-      )}
     </>
   );
 }

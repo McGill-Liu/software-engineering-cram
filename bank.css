@@ -332,3 +332,225 @@
     flex-wrap: wrap;
   }
 }
+.bank .practiceCard {
+  padding: 26px 32px;
+}
+.bank .cardTop {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eae9f2;
+  margin-bottom: 20px;
+}
+.bank .promptHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+.bank .promptHeader small {
+  color: #737387;
+}
+.practiceCard h3 {
+  font-size: 16px;
+  margin: 0 0 10px;
+  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.practiceCard h3:before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  background: #7554da;
+  border-radius: 4px;
+}
+.promptHeader h3 {
+  margin: 0;
+}
+.bank .promptBlock > h2,
+.bank .promptBlock > p {
+  font-size: 18px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  color: #22233c;
+  font-family: inherit;
+  font-weight: 550;
+  margin: 8px 0 18px;
+  word-break: normal;
+}
+.bank .promptBlock > small {
+  display: block;
+  margin: 10px 0;
+  color: #87591a;
+}
+.bank .resultBlock,
+.bank .reasonBlock {
+  margin-top: 22px;
+  line-height: 1.82;
+}
+.bank .resultBlock {
+  background: #eff9f5;
+  padding: 18px 20px;
+  border-radius: 12px;
+  color: #124d40;
+}
+.bank .resultBlock h3 {
+  color: #10694f;
+}
+.bank .resultBlock h3:before {
+  background: #19a47d;
+}
+.bank .resultBlock p,
+.bank .reasonBlock p {
+  white-space: pre-line;
+  line-height: 1.85;
+  font-family: inherit;
+  font-size: 16px;
+  margin: 8px 0;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.bank .resultBlock .tbl,
+.bank .resultBlock .sheet {
+  background: white;
+  border-radius: 10px;
+  overflow: auto;
+  color: #26293e;
+}
+.bank .resultBlock .sheet:last-child,
+.bank .resultBlock p:last-child {
+  margin-bottom: 0;
+}
+.bank .reasonBlock {
+  padding: 0 2px;
+  color: #484861;
+}
+.bank .reasonBlock h3 {
+  color: #543dac;
+}
+.bank .practiceCard details {
+  border: 0;
+  border-top: 1px solid #efedf6;
+  border-radius: 0;
+  padding: 13px 0;
+  margin: 0;
+}
+.practiceCard summary,
+.tutorToggle {
+  font-weight: 500;
+  font-size: 14px;
+  color: #6048ad;
+  cursor: pointer;
+}
+.bank .draft summary {
+  color: #62667a;
+}
+.bank .practiceCard .reveal {
+  width: 100%;
+  margin: 6px 0;
+  min-height: 45px;
+  border-radius: 10px;
+}
+.practiceCard .reveal[aria-expanded="true"] {
+  background: #f1effd;
+  color: #6345bf;
+}
+.bank .parts {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.parts button,
+.tutorToggle {
+  padding: 8px 12px;
+  background: #f2efff;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #554394;
+  margin: 6px 0;
+}
+.parts button[aria-pressed="true"] {
+  background: #6c4fd3;
+  color: white;
+}
+.bank .practiceCard .guide {
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.bank .caution {
+  background: #fff7e9;
+  color: #845624;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+.bank .practiceCard textarea {
+  margin: 10px 0;
+}
+.bank .promptBlock pre {
+  white-space: pre-wrap;
+  tab-size: 3;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.bar .examInfo {
+  padding: 0;
+  background: none;
+  position: relative;
+  margin: 0;
+}
+.bar .examInfo details {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.bar .examInfo details[open] {
+  position: absolute;
+  left: 0;
+  top: -17px;
+  background: white;
+  border: 1px solid #e6e1f1;
+  box-shadow: 0 8px 24px #1917351a;
+  border-radius: 12px;
+  padding: 14px;
+  width: min(520px, 85vw);
+  max-height: 82dvh;
+  overflow: auto;
+  z-index: 30;
+}
+.bar .examInfo summary {
+  color: #6545b9;
+  cursor: pointer;
+  font-size: 14px;
+}
+.bar .examInfo details[open] summary {
+  margin-bottom: 16px;
+}
+@media (max-width: 850px) {
+  .bar .examInfo details[open] {
+    position: fixed;
+    top: 10px;
+    left: 4vw;
+    width: 92vw;
+  }
+  .bank .practiceCard {
+    padding: 16px;
+  }
+  .bank .promptBlock > h2,
+  .bank .promptBlock > p {
+    font-size: 16px;
+  }
+  .bank .resultBlock {
+    padding: 14px;
+  }
+  .bank .resultBlock p,
+  .bank .reasonBlock p {
+    font-size: 15px;
+  }
+  .bank .promptHeader small {
+    font-size: 12px;
+  }
+}

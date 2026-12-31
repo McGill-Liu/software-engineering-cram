@@ -8,10 +8,9 @@ import {
   X,
   Star,
 } from "lucide-react";
-import { deck, kinds, Quiz, supplements } from "./Recall";
-import { Draw, drawings } from "./Draw";
+import { deck, kinds, Quiz } from "./Recall";
 import { lessons } from "./data";
-import { Question, Solution, Figure } from "./Materials";
+import { Figure } from "./Materials";
 import "./style.css";
 import "./bank.css";
 
@@ -21,36 +20,24 @@ const originals = lessons.map(([p, , q], i) => ({
   q,
   t: 5,
 }));
-const questions = [...deck, ...originals, ...supplements];
-const groups = [...kinds, "画图专项", "第二次课原题", "补充样题"].map(
-  (name, i) => ({
-    name,
-    items: questions.filter((x) =>
-      i === 5
-        ? supplements.includes(x)
-        : !supplements.includes(x) && x.t === [0, 1, 2, 4, 5][i],
-    ),
-  }),
-);
-const excluded = new Set(["2-9", "4-13", "original-12"]);
+const questions = [...deck, ...originals];
+const groups = [...kinds, "第二次课原题（含问答）"].map((name, i) => ({
+  name,
+  items: questions.filter((x) => x.t === [0, 1, 5][i]),
+}));
 function ExamInfo() {
   return (
     <div className="examInfo">
-      <b>2026 年 12 月期末 · 第三次线下课复习提纲</b>
-      <div className="weights">
-        {["填空 · 5 个空 · 10%", "简答 · 4 题 · 60%", "问答 · 1 题 · 30%"].map(
-          (v) => (
-            <span key={v}>{v}</span>
-          ),
-        )}
-      </div>
       <details open={location.hash === "#exam"}>
-        <summary>查看题型说明和提纲原页</summary>
+        <summary>考试题型</summary>
+        <b>2026 年 12 月期末 · 第三次线下课复习提纲</b>
+        <div className="weights">
+          填空 5 个空（10%）　简答 4 题（60%）　问答 1 题（30%）
+        </div>
         <p>
-          前 65
-          题按考试题型练习。题号用于日常复习，画图专项和课件原题有重复考点。提纲第
-          11 页把判定表列为简答，第 9、13、21 页把状态图、H
-          图和测试设计列为问答样题。其余课件例题按作答方式归类。
+          填空和简答样题来自第三次课提纲。问答题按提纲指向第二次课的复印机、H
+          图和测试设计例题。第 21 页明确排除基本路径测试，第二次课第 37
+          页仅供选做。
         </p>
         {[1, 9, 11, 13, 21].map((p) => (
           <Figure
@@ -65,6 +52,19 @@ function ExamInfo() {
   );
 }
 const number = (i) => String(i + 1).padStart(2, "0");
+// 旧版拆题与速记卡合并到同一课件题。仅按相同考点迁移收藏。
+const aliases = new Map();
+function link(prefix, numbers) {
+  numbers.forEach((n, j) =>
+    aliases.set(prefix + "-" + j, "original-" + (n - 1)),
+  );
+}
+link("1", [1, 2, 3, 6, 8, 10, 11, 17, 18]);
+link("2", [4, 5, 7, 9, 12, 14, 15, 16, 19, 13]);
+link("4", [4, 4, 4, 7, 7, 5, 9, 11, 11, 18, 10, 8, 19, 13]);
+function canonical(id) {
+  return aliases.get(id) || id;
+}
 function load() {
   const state = JSON.parse(localStorage.seV1 || "{}");
   const cards = { ...state.cards };
@@ -72,53 +72,21 @@ function load() {
     if (!cards[x.id] && state[i])
       cards[x.id] = state[i].wrong ? "miss" : state[i].done ? "ok" : undefined;
   });
-  return { ...state, cards };
-}
-function Original({ index, shown, reveal, jump }) {
-  const [n, , title, topic, base, example, method, answer, tip] =
-    lessons[index];
-  return (
-    <>
-      <Question n={n} pic={{ 25: 221157, 27: 746672, 50: 782166 }[n]} />
-      {drawings
-        .filter((x) => x.p === -index - 1)
-        .map((x) => (
-          <button key={x.id} className="walkLink" onClick={() => jump(x)}>
-            分步练习 · {x.q} →
-          </button>
-        ))}
-      <details>
-        <summary>零基础讲解 · {topic}</summary>
-        <p>{base}</p>
-        <div className="note">{example}</div>
-        <p>{method}</p>
-      </details>
-      {shown ? (
-        <>
-          <Solution
-            n={n}
-            answer={answer}
-            end={(lessons[index + 1]?.[0] || 52) - 1}
-            ansPic={{ 7: 175759, 18: 193805, 32: 760381 }[n]}
-          />
-          <div className="note">{tip}</div>
-        </>
-      ) : (
-        <button className="primary reveal" onClick={reveal}>
-          揭晓参考答案
-        </button>
-      )}
-    </>
+  const favorites = [...new Set((state.favorites || []).map(canonical))].filter(
+    (id) => questions.some((x) => x.id === id),
   );
+  return { ...state, cards, favorites, current: canonical(state.current) };
 }
 function App() {
   const [state, set] = useState(load);
   const [index, select] = useState(() => {
-    const i = questions.findIndex((x) => "#" + x.id === location.hash);
+    const i = questions.findIndex(
+      (x) => x.id === canonical(location.hash.slice(1)),
+    );
     if (i >= 0) return i;
     if (location.hash === "#exam") return 0;
     if (["#draw", "#figures"].includes(location.hash))
-      return deck.indexOf(drawings[0]);
+      return questions.indexOf(originals[3]);
     return location.hash === "#recall"
       ? 0
       : Math.max(
@@ -138,6 +106,7 @@ function App() {
     set(next);
   }
   function jump(x) {
+    if (x === card) return;
     select(questions.indexOf(x));
     show(false);
     save({ current: x.id });
@@ -197,7 +166,7 @@ function App() {
             </span>
             软工自习室
           </div>
-          <strong>题库练习</strong>
+          <ExamInfo />
           <small>
             已记住 {total("ok")} / {questions.length}
           </small>
@@ -205,8 +174,7 @@ function App() {
       </header>
       <main className="bank">
         <div className="study recall">
-          <ExamInfo />
-          <section key={card.id}>
+          <section className="practiceCard" key={card.id}>
             <div className="between cardTop">
               <b>
                 {kinds[card.t] || group.name} · 第 {number(index)} 题
@@ -220,47 +188,13 @@ function App() {
                 {starred ? "取消收藏" : "收藏本题"}
               </button>
             </div>
-            <div className="between">
-              <label>
-                {excluded.has(card.id)
-                  ? "选做 · 提纲第 21 页不考基本路径测试"
-                  : card.t === 4
-                    ? "分步教学 · 据课件整理"
-                    : card.t === 5
-                      ? "原题练习"
-                      : card.p < 0
-                        ? "课件例题 · 按考法归类"
-                        : "提纲样题"}
-              </label>
-              <small>
-                第{card.p < 0 ? "二" : "三"}次线下课 P{page}
-              </small>
-            </div>
-            <h2>
-              {card.p < 0 && card.t < 3 ? "请按题干要求完整作答" : card.q}
-            </h2>
-            {card.t === 4 ? (
-              <Draw
-                card={card}
-                page={page}
-                shown={shown}
-                reveal={() => show(true)}
-              />
-            ) : card.t === 5 ? (
-              <Original
-                index={-card.p - 1}
-                jump={jump}
-                shown={shown}
-                reveal={() => show(true)}
-              />
-            ) : (
-              <Quiz
-                key={card.id}
-                card={card}
-                shown={shown}
-                reveal={() => show(true)}
-              />
-            )}
+            <Quiz
+              card={card}
+              shown={shown}
+              reveal={() => show(!shown)}
+              page={page}
+              optional={card.id === "original-12"}
+            />
             <div className="grade">
               <button
                 data-mark="miss"
