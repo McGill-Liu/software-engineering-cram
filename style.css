@@ -893,3 +893,62 @@ body:has(dialog[open]) {
   padding-inline: 5px;
   text-align: center;
 }
+.recall {
+  max-width: 690px;
+}
+.recall .filters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.recall .filters button {
+  padding: 9px 0;
+  font-size: 14px;
+}
+.recall .picked {
+  background: #eeeaff;
+  border-color: #7555de;
+  color: #5942bb;
+}
+.recall .option {
+  line-height: 1.5;
+}
+.recall h3 {
+  margin: 18px 0;
+}
+.recall .reveal {
+  margin-top: 8px;
+  width: 100%;
+}
+.recall .actions {
+  justify-content: space-between;
+  gap: 6px;
+}
+.recall .note {
+  margin: 8px 0;
+  padding: 14px;
+}
+.recall .note p {
+  line-height: 1.6;
+}
+.missed .primary {
+  margin: 16px;
+}
+.recall .actions button:first-child {
+  color: #a34b1a;
+}
+@media (max-width: 480px) {
+  .recall .filters button,
+  .recall .actions button {
+    font-size: 13px;
+  }
+  .recall h1 {
+    font-size: 24px;
+  }
+  .recall .option {
+    padding: 11px;
+  }
+  .recall .primary {
+    padding: 11px 13px;
+  }
+}

@@ -1,3 +1,4 @@
+import Recall, { deck } from "./Recall";
 import { Gallery, Question, Solution, Figure } from "./Materials";
 import Sprint from "./Sprint";
 import Exam from "./Exam";
@@ -38,7 +39,9 @@ const nav = ["学习路线", "题库练习", "错题本", "复习提纲"],
 function App() {
   const [state, set] = useState(() => JSON.parse(localStorage.seV1 || "{}")),
     [page, P] = useState(0),
-    [id, I] = useState(location.hash === "#figures" ? -4 : -1),
+    [id, I] = useState(
+      location.hash === "#figures" ? -4 : location.hash === "#recall" ? -3 : -1,
+    ),
     [step, S] = useState(0),
     [choice, C] = useState(null),
     [open, O] = useState([0]),
@@ -62,10 +65,12 @@ function App() {
     history.replaceState(
       null,
       "",
-      location.pathname + location.search + (i === -4 ? "#figures" : ""),
+      location.pathname +
+        location.search +
+        (i === -4 ? "#figures" : i === -3 ? "#recall" : ""),
     );
     if (id === -4 && i >= 0) sessionStorage.fromSprint = "gallery";
-    else if (id === -3 && i >= 0) sessionStorage.fromSprint = "1";
+    else if (id === -5 && i >= 0) sessionStorage.fromSprint = "1";
     else delete sessionStorage.fromSprint;
     I(i);
     P(p);
@@ -92,7 +97,8 @@ function App() {
       ...options
     ] = L[id] || [],
     cur = state[id] || {},
-    wrong = L.filter((_, i) => state[i]?.wrong).length;
+    missed = deck.filter((x) => state.cards?.[x.id] === "miss"),
+    wrong = missed.length + L.filter((_, i) => state[i]?.wrong).length;
   function row(i) {
     let a = L[i],
       b = state[i] || {};
@@ -153,7 +159,9 @@ function App() {
       <main>
         {id === -4 ? (
           <Gallery go={go} />
-        ) : id === -3 ? (
+        ) : id === -3 || id === -6 ? (
+          <Recall go={go} state={state} save={save} review={id === -6} />
+        ) : id === -5 ? (
           <Sprint go={go} />
         ) : id === -2 ? (
           <Exam back={() => go()} />
@@ -336,15 +344,17 @@ function App() {
               <div>
                 <label>
                   <span />
-                  考前冲刺 · 20 张记忆卡
+                  考前冲刺 · 三类题型
                 </label>
                 <h1>
                   软件工程<span>考前速记</span>
                 </h1>
-                <p>先背前 8 张重点卡，再做模拟卷。没记住的会自动重考。</p>
+                <p>
+                  填空、简答、问答分类背。选答案，翻看要点，没记住的收进错题本。
+                </p>
                 <div className="quick">
                   <button className="primary" onClick={() => go(-3)}>
-                    开始速记 <ArrowRight size={18} />
+                    答案速记 <ArrowRight size={18} />
                   </button>
                   <button onClick={() => go(-2, 0, 1)}>模拟卷</button>
                 </div>
@@ -464,6 +474,27 @@ function App() {
                 ][page]
               }
             </p>
+            {page === 2 && missed.length > 0 && (
+              <section className="missed">
+                <button className="primary" onClick={() => go(-6)}>
+                  重背速记错题 · {missed.length} 题
+                </button>
+                {missed
+                  .filter((x) => x.q.includes(q))
+                  .map((x) => (
+                    <button
+                      key={x.id}
+                      className="row"
+                      onClick={() => {
+                        save({ cursor: { ...state.cursor, 3: x.id } });
+                        go(-6);
+                      }}
+                    >
+                      {x.q}
+                    </button>
+                  ))}
+              </section>
+            )}
             {page === 1 && (
               <button className="primary" onClick={() => go(-2)}>
                 期末模拟卷 <ArrowRight size={18} />
@@ -521,7 +552,9 @@ function App() {
                   <p className="empty">
                     {page === 2 && !wrong
                       ? "暂无错题，去题库练习吧。"
-                      : "没有匹配的题目"}
+                      : page === 2
+                        ? "没有其他课件错题"
+                        : "没有匹配的题目"}
                   </p>
                 )}
               </section>
