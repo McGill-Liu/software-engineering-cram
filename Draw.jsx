@@ -1,3 +1,4 @@
+import { guides } from "./guides";
 import React, { useRef, useState } from "react";
 import { Classes, Figure, Question } from "./Materials";
 export const drawings = [
@@ -131,27 +132,45 @@ function Pad() {
     </details>
   );
 }
-export function Draw({ card, page, shown, reveal, rate }) {
+export function Draw({ card, page, shown, reveal }) {
+  const [cue, ...steps] = guides[drawings.indexOf(card)];
+  const [words, why] = cue.split("|");
+  const [count, setCount] = useState(1);
+
   return (
     <>
       <Question n={page} pic={{ 25: 221157, 27: 746672, 50: 782166 }[page]} />
+      <details className="guide" open>
+        <summary>跟着画 · {steps.length} 步</summary>
+        <div className="clues">
+          {words.split("、").map((word) => (
+            <b key={word}>{word}</b>
+          ))}
+        </div>
+        <p>{why}</p>
+        <div className="memory">速记口诀　{card.line}</div>
+        <ol>
+          {steps.slice(0, count).map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ol>
+        {count < steps.length && (
+          <div className="walk">
+            <button onClick={() => setCount(count + 1)}>
+              下一步 · {count + 1}/{steps.length}
+            </button>
+            <button onClick={() => setCount(steps.length)}>展开全部步骤</button>
+          </div>
+        )}
+      </details>
       <Pad />
       {shown ? (
         <>
-          <div className="note">
-            <b>{card.line}</b>
-          </div>
           {page === 48 ? (
             <Classes />
           ) : (
             card.images.map((p) => <Figure page={p} key={p} />)
           )}
-          <div className="actions">
-            <button onClick={() => rate(false)}>没记住 · 加入错题本</button>
-            <button className="primary" onClick={() => rate(true)}>
-              记住了 →
-            </button>
-          </div>
         </>
       ) : (
         <button className="primary reveal" onClick={reveal}>

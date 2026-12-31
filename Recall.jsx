@@ -89,219 +89,61 @@ const pics = {
   18: [49],
   19: [50, 51],
 };
-export default function Recall({ go, state, save, review }) {
-  const marks = state.cards || {},
-    [type, T] = useState(
-      review ? 3 : location.hash === "#draw" ? 4 : (state.kind ?? 1),
-    ),
-    [choice, C] = useState(null),
-    [shown, S] = useState(false);
-  const pool = deck.filter((x) =>
-    type === 3 ? marks[x.id] === "miss" : x.t === type,
-  );
-  const pending = pool.filter((x) => type === 3 || !marks[x.id]);
-  const [manual, select] = useState(null);
-  const card =
-    (type === 4 && pool.find((x) => x.id === manual)) ||
-    pending.find((x) => x.id === state.cursor?.[type]) ||
-    pending[0];
-  const clear = () => {
-    select(null);
-    C(null);
-    S(false);
-  };
-  const miss = deck.filter((x) => marks[x.id] === "miss").length;
-  const options = card ? [card.a, card.b, card.c] : [];
-  const offset =
-    (deck.indexOf(card) * 7 + Math.floor(deck.indexOf(card) / 4)) % 3;
-  const page = card?.p < 0 ? lessons[-card.p - 1][0] : card?.p;
-  function rate(ok) {
-    const next = pending[(pending.indexOf(card) + 1) % pending.length];
-    save({
-      cards: { ...marks, [card.id]: ok ? "ok" : "miss" },
-      cursor: { ...state.cursor, [type]: next?.id },
-    });
-    clear();
-    window.scrollTo(0, 0);
-  }
+export function Quiz({ card, shown, reveal }) {
+  const [choice, C] = useState(null);
+  const options = [card.a, card.b, card.c];
+  const index = deck.indexOf(card);
+  const offset = (index * 7 + Math.floor(index / 4)) % 3;
   return (
-    <div className="study recall">
-      <div className="between">
-        <button onClick={() => go()}>← 返回</button>
-        <button onClick={() => go(-5)}>旧版口诀速览</button>
-      </div>
-      <h1>答案速记</h1>
-      <div className="filters">
-        {[...kinds, "错题"].map((k, i) => (
+    <>
+      {options.map((_, j) => {
+        const k = (j + offset) % 3;
+        return (
           <button
-            key={k}
-            className={type === i ? "selected" : ""}
-            onClick={() => {
-              history.replaceState(
-                null,
-                "",
-                location.pathname + location.search + "#recall",
-              );
-              T(i);
-              clear();
-              if (i !== 3) save({ kind: i });
-            }}
+            key={j}
+            disabled={shown}
+            aria-pressed={choice === k}
+            className={
+              "option " +
+              (shown && k === 0
+                ? "right"
+                : choice === k
+                  ? shown
+                    ? "bad"
+                    : "picked"
+                  : "")
+            }
+            onClick={() => C(k)}
           >
-            {k} {i === 3 ? miss : ["10%", "60%", "30%"][i]}
+            {"ABC"[j]}　{options[k]}
           </button>
-        ))}
-      </div>
-      <button
-        className={"galleryEntry " + (type === 4 ? "picked" : "")}
-        onClick={() => {
-          clear();
-          T(4);
-          history.replaceState(
-            null,
-            "",
-            location.pathname + location.search + "#draw",
-          );
-        }}
-      >
-        画图题专项 · 14 练 <small>看题 → 画图 → 对照</small>
-      </button>
-      {type === 4 && (
-        <select
-          aria-label="选图练习"
-          className="option"
-          value={card?.id || ""}
-          onChange={(e) => {
-            clear();
-            select(e.target.value);
-          }}
-        >
-          <option value="" disabled>
-            任选一题重画
-          </option>
-          {drawings.map((x) => (
-            <option key={x.id} value={x.id}>
-              {marks[x.id] === "ok"
-                ? "✓ "
-                : marks[x.id] === "miss"
-                  ? "待复习 "
-                  : ""}
-              {x.q}
-            </option>
-          ))}
-        </select>
-      )}
-      {card ? (
-        <section key={card.id}>
-          <div className="between">
+        );
+      })}
+      {shown ? (
+        <>
+          <div className="note">
             <label>
-              {kinds[card.t] || "画图"} · {card.p < 0 ? "第二次" : "第三次"}
-              线下课 P{page}
+              {choice === null ? "答案" : choice === 0 ? "答对了" : "再记一次"}{" "}
+              · {"ABC"[(3 - offset) % 3]}
             </label>
-            <small>
-              剩 {pending.length} / {pool.length}
-            </small>
+            <p>
+              <b>{card.line || card.a}</b>
+            </p>
           </div>
-          <h3>{card.q}</h3>
-          {card.t === 4 ? (
-            <Draw
-              card={card}
-              page={page}
-              shown={shown}
-              reveal={() => S(true)}
-              rate={rate}
-            />
-          ) : (
-            <>
-              {options.map((_, j) => {
-                const k = (j + offset) % 3;
-                return (
-                  <button
-                    key={j}
-                    disabled={shown}
-                    aria-pressed={choice === k}
-                    className={
-                      "option " +
-                      (shown && k === 0
-                        ? "right"
-                        : choice === k
-                          ? shown
-                            ? "bad"
-                            : "picked"
-                          : "")
-                    }
-                    onClick={() => C(k)}
-                  >
-                    {"ABC"[j]}　{options[k]}
-                  </button>
-                );
-              })}
-              {shown ? (
-                <>
-                  <div className="note">
-                    <label>
-                      {choice === null
-                        ? "答案"
-                        : choice === 0
-                          ? "答对了"
-                          : "再记一次"}{" "}
-                      · {"ABC"[(3 - offset) % 3]}
-                    </label>
-                    <p>
-                      <b>{card.line || card.a}</b>
-                    </p>
-                  </div>
-                  <div className="actions">
-                    <button onClick={() => rate(false)}>
-                      {type === 3 ? "还没记住 · 保留" : "没记住 · 加入错题本"}
-                    </button>
-                    <button className="primary" onClick={() => rate(true)}>
-                      记住了 →
-                    </button>
-                  </div>
-                  {pics[-card.p] && (
-                    <details>
-                      <summary>看课件原图</summary>
-                      {pics[-card.p].map((p) => (
-                        <Figure page={p} key={p} />
-                      ))}
-                    </details>
-                  )}
-                </>
-              ) : (
-                <button className="primary reveal" onClick={() => S(true)}>
-                  揭晓答案
-                </button>
-              )}
-            </>
-          )}{" "}
-        </section>
+          {pics[-card.p] && (
+            <details>
+              <summary>看课件原图</summary>
+              {pics[-card.p].map((p) => (
+                <Figure page={p} key={p} />
+              ))}
+            </details>
+          )}
+        </>
       ) : (
-        <section>
-          <h2>{type === 3 ? "速记错题已清空" : "本类已过完一轮"}</h2>
-          <div className="actions">
-            {miss > 0 && (
-              <button onClick={() => T(3)}>复习错题（{miss}）</button>
-            )}
-            {type !== 3 && (
-              <button
-                onClick={() =>
-                  save({
-                    cards: Object.fromEntries(
-                      Object.entries(marks).filter(
-                        ([k, v]) => !k.startsWith(type + "-") || v === "miss",
-                      ),
-                    ),
-                  })
-                }
-                disabled={!pool.some((x) => marks[x.id] === "ok")}
-              >
-                重背已记住的题
-              </button>
-            )}
-          </div>
-        </section>
+        <button className="primary reveal" onClick={reveal}>
+          揭晓答案
+        </button>
       )}
-      <small>选项为背诵辅助，按自评收录错题。题型按提纲和作答方式归类。</small>
-    </div>
+    </>
   );
 }

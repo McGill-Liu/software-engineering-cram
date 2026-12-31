@@ -156,7 +156,7 @@ export function Question({ n, pic }) {
     </>
   );
 }
-function Classes() {
+export function Classes() {
   return (
     <>
       <h3>课件分类 · 第 49 页</h3>
