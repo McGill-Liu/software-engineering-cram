@@ -102,13 +102,6 @@ function ExamInfo({ jump }) {
               {g.name} <small>{g.count || "未标题型"}</small>
             </span>
             {g.weight && <strong>{g.weight}%</strong>}
-            <small>
-              {g.weight === 60 || g.weight === 10
-                ? "学长回忆 · 考过原题"
-                : g.weight === 30
-                  ? "去年考过 H 图 · 学长回忆"
-                  : "提纲未标题型"}
-            </small>
           </button>
         ))}
       </div>
@@ -121,7 +114,9 @@ function ExamInfo({ jump }) {
         ))}
       </div>
       <div className="scopeLine">
-        <b>学长回忆</b>　简答、填空考过原题，去年的问答题考过数据流图转 H 图。
+        <b>学长回忆</b>
+        　往年简答、填空考过课件原题，具体题号未提供。去年问答考过数据流图转 H
+        图这一题型。
         <br />
         <b>老师划重点</b>　第 3–5 章优先。数据流图要会读，状态图、H
         图和测试用例要会做。填空位置可能变。
@@ -217,20 +212,8 @@ function App() {
           return (
             <button
               key={x.id}
-              title={[
-                x.p === -9 ? "去年考过同类题（学长回忆）" : "",
-                focus(x),
-                x.q,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              data-priority={
-                x.p === -9
-                  ? "past"
-                  : focus(x).startsWith("重点")
-                    ? "high"
-                    : undefined
-              }
+              title={[focus(x), x.q].filter(Boolean).join(" · ")}
+              data-priority={focus(x).startsWith("重点") ? "high" : undefined}
               aria-current={index === i ? "true" : undefined}
               aria-label={
                 number(i) +
@@ -285,7 +268,7 @@ function App() {
                 {starred ? "取消收藏" : "收藏本题"}
               </button>
             </div>
-            <div className="levels">
+            <div className="levels" hidden={!focus(card)}>
               {focus(card) && (
                 <span
                   className={
@@ -296,12 +279,6 @@ function App() {
                 >
                   {focus(card)}
                 </span>
-              )}
-              {card.p === -9 && (
-                <span className="past">去年考过同类题 · 学长回忆</span>
-              )}
-              {card.p > 0 && [0, 1].includes(card.t) && (
-                <span>学长回忆 · 考过原题</span>
               )}
             </div>
             <Quiz
@@ -351,7 +328,10 @@ function App() {
         </div>
         <aside className="numbers">
           <h3>答题卡 · {questions.length} 题</h3>
-          <p className="hotTip">橙点标重点，星号标收藏</p>
+          <p className="hotTip">
+            <i aria-hidden="true" />
+            复习重点　★ 收藏　重点按课堂范围整理
+          </p>
           <div className="legend">
             <span>✓ 记住 {total("ok")}</span>
             <span>× 不会 {total("miss")}</span>

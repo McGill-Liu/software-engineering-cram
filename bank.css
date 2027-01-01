@@ -657,11 +657,7 @@
   background: #fff1dd;
   color: #974a0b;
 }
-.levels .past {
-  background: #ffe9de;
-  color: #a23715;
-  font-weight: 650;
-}
+
 .levels .minor {
   color: #626379;
   background: #eeeef5;
@@ -681,9 +677,7 @@
   border-radius: 50%;
   background: #f58c20;
 }
-.numbers .digits button[data-priority="past"] {
-  box-shadow: inset 0 0 0 2px #fa982a;
-}
+
 .bank .practiceCard .writeArea textarea {
   width: 100%;
   min-height: 160px;
@@ -858,9 +852,7 @@
   width: 6px;
   height: 6px;
 }
-.bank .numbers .digits [data-priority="past"] {
-  box-shadow: inset 0 0 0 2px #ed8126;
-}
+
 .bank .practiceCard .resultBlock img {
   height: auto;
   max-height: none;
@@ -872,4 +864,17 @@
 .bank .practiceCard textarea {
   width: 100%;
   resize: vertical;
+}
+
+.practiceCard .levels[hidden] {
+  display: none;
+}
+.numbers .hotTip i {
+  display: inline-block;
+  vertical-align: middle;
+  background: #ec8422;
+  border-radius: 50%;
+  height: 7px;
+  width: 7px;
+  margin-right: 5px;
 }
