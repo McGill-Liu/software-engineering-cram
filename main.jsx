@@ -25,19 +25,68 @@ const groups = [...kinds, "第二次课原题（含问答）"].map((name, i) => 
   name,
   items: questions.filter((x) => x.t === [0, 1, 5][i]),
 }));
-function ExamInfo() {
+const formats = [
+  {
+    name: "填空",
+    count: "5 个空",
+    weight: 10,
+    topic: "课件关键词",
+    start: "0-0",
+  },
+  {
+    name: "简答",
+    count: "4 题",
+    weight: 60,
+    topic: "概念、比较与步骤",
+    start: "1-9",
+  },
+  {
+    name: "问答",
+    count: "1 题",
+    weight: 30,
+    topic: "画图与测试设计",
+    start: "original-4",
+  },
+];
+function ExamInfo({ jump }) {
+  const practice = (id) => jump(questions.find((item) => item.id === id));
   return (
-    <div className="examInfo">
+    <div className="examInfo" id="exam">
+      <div className="examTop">
+        <b>期末题型与分值</b>
+        <small>2026 年 12 月 · 复习提纲第 1 页</small>
+      </div>
+      <div className="examWeights">
+        {formats.map(({ name, count, weight, topic, start }) => (
+          <button key={name} onClick={() => practice(start)}>
+            <span>
+              {name} <small>{count}</small>
+            </span>
+            <strong>{weight}%</strong>
+            <small>{topic}</small>
+          </button>
+        ))}
+      </div>
+      <div className="examFocus">
+        <b>简答和问答共占 90%</b>
+        <span>按提纲样题练习</span>
+        {[
+          ["判定表", 9],
+          ["状态图", 4],
+          ["H 图", 8],
+          ["白盒测试", 11],
+          ["黑盒测试", 14],
+        ].map(([name, i]) => (
+          <button key={i} onClick={() => jump(originals[i])}>
+            {name}
+          </button>
+        ))}
+      </div>
       <details open={location.hash === "#exam"}>
-        <summary>考试题型</summary>
-        <b>2026 年 12 月期末 · 第三次线下课复习提纲</b>
-        <div className="weights">
-          填空 5 个空（10%）　简答 4 题（60%）　问答 1 题（30%）
-        </div>
+        <summary>查看老师的题型说明与样题原页</summary>
         <p>
-          填空和简答样题来自第三次课提纲。问答题按提纲指向第二次课的复印机、H
-          图和测试设计例题。第 21 页明确排除基本路径测试，第二次课第 37
-          页仅供选做。
+          提纲第 11 页把判定表列为简答。第 9、13、21 页把状态图、H
+          图和测试设计列为问答样题。第 21 页明确排除基本路径测试。
         </p>
         {[1, 9, 11, 13, 21].map((p) => (
           <Figure
@@ -106,12 +155,16 @@ function App() {
     set(next);
   }
   function jump(x) {
-    if (x === card) return;
+    if (!x) return;
+    if (x === card) {
+      document.querySelector(".practiceCard").scrollIntoView();
+      return;
+    }
     select(questions.indexOf(x));
     show(false);
     save({ current: x.id });
     history.replaceState(null, "", "#" + x.id);
-    window.scrollTo(0, 0);
+    document.querySelector(".practiceCard").scrollIntoView({ block: "start" });
   }
   function rate(status) {
     save({ cards: { ...state.cards, [card.id]: status }, current: card.id });
@@ -166,12 +219,13 @@ function App() {
             </span>
             软工自习室
           </div>
-          <ExamInfo />
+          <strong>题库练习</strong>
           <small>
             已记住 {total("ok")} / {questions.length}
           </small>
         </div>
       </header>
+      <ExamInfo jump={jump} />
       <main className="bank">
         <div className="study recall">
           <section className="practiceCard" key={card.id}>

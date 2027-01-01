@@ -271,36 +271,6 @@
 .bank .note p {
   white-space: pre-line;
 }
-.examInfo {
-  background: #f1edff;
-  padding: 16px 22px;
-  border-radius: 14px;
-  color: #4e3b96;
-  font-size: 14px;
-}
-.weights {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 10px 0;
-}
-.weights span {
-  background: white;
-  padding: 5px 9px;
-  border-radius: 7px;
-  font-weight: 600;
-}
-.examInfo summary {
-  font-weight: 500;
-  cursor: pointer;
-}
-.bank .examInfo details {
-  padding: 0;
-  margin: 0;
-}
-.examInfo[hidden] {
-  display: none;
-}
 @media (min-width: 851px) {
   .bank .study {
     position: sticky;
@@ -311,19 +281,6 @@
 @media (max-width: 850px) {
   .bank .numbers {
     order: 0;
-  }
-  .examInfo {
-    padding: 12px;
-  }
-  .weights {
-    gap: 4px;
-  }
-  .weights span {
-    font-size: 12px;
-    padding: 4px;
-  }
-  .cardTop b {
-    font-size: 14px;
   }
   .bank .starToggle {
     font-size: 13px;
@@ -496,46 +453,7 @@
   font-size: 14px;
   line-height: 1.6;
 }
-.bar .examInfo {
-  padding: 0;
-  background: none;
-  position: relative;
-  margin: 0;
-}
-.bar .examInfo details {
-  padding: 0;
-  border: 0;
-  margin: 0;
-}
-.bar .examInfo details[open] {
-  position: absolute;
-  left: 0;
-  top: -17px;
-  background: white;
-  border: 1px solid #e6e1f1;
-  box-shadow: 0 8px 24px #1917351a;
-  border-radius: 12px;
-  padding: 14px;
-  width: min(520px, 85vw);
-  max-height: 82dvh;
-  overflow: auto;
-  z-index: 30;
-}
-.bar .examInfo summary {
-  color: #6545b9;
-  cursor: pointer;
-  font-size: 14px;
-}
-.bar .examInfo details[open] summary {
-  margin-bottom: 16px;
-}
 @media (max-width: 850px) {
-  .bar .examInfo details[open] {
-    position: fixed;
-    top: 10px;
-    left: 4vw;
-    width: 92vw;
-  }
   .bank .practiceCard {
     padding: 16px;
   }
@@ -552,5 +470,148 @@
   }
   .bank .promptHeader small {
     font-size: 12px;
+  }
+}
+.examInfo {
+  width: min(94%, 1140px);
+  margin: 20px auto 0;
+  padding: 17px 22px 12px;
+  background: #fff;
+  border: 1px solid #e5e4ef;
+  border-radius: 16px;
+}
+.examTop,
+.examFocus,
+.examWeights button > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.examTop {
+  justify-content: space-between;
+}
+.examTop b {
+  font-size: 18px;
+}
+.examInfo small {
+  color: #66667c;
+  font-size: 13px;
+}
+.examWeights {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 12px 0;
+}
+.examWeights button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  text-align: left;
+  align-items: center;
+  background: #f3f4fa;
+  border-radius: 11px;
+  padding: 11px 16px;
+  border: 1px solid transparent;
+}
+.examWeights button:nth-child(2) {
+  background: #eee9ff;
+  color: #5c39bf;
+}
+.examWeights button:nth-child(3) {
+  background: #e6f6f0;
+  color: #126450;
+}
+.examWeights button:hover {
+  border-color: currentColor;
+}
+.examWeights button > span {
+  font-weight: 700;
+  font-size: 17px;
+}
+.examWeights strong {
+  grid-row: 1/3;
+  grid-column: 2;
+  font-size: 29px;
+  letter-spacing: -1px;
+}
+.examFocus {
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font-size: 14px;
+}
+.examFocus b {
+  color: #5034af;
+}
+.examFocus button {
+  color: #5842b3;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 4px 2px;
+}
+.examInfo details {
+  border: 0;
+  padding: 0;
+  margin: 9px 0 0;
+  color: #565470;
+  font-size: 13px;
+}
+.examInfo summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.examInfo .sheet {
+  max-width: 680px;
+}
+.practiceCard {
+  scroll-margin-top: 12px;
+}
+@media (max-width: 850px) {
+  .examInfo {
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .examTop b {
+    font-size: 16px;
+  }
+  .examTop small {
+    font-size: 11px;
+  }
+  .examWeights {
+    gap: 5px;
+    margin: 9px 0;
+  }
+  .examWeights button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 8px;
+    gap: 0;
+  }
+  .examWeights button > span {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .examWeights strong {
+    font-size: 24px;
+  }
+  .examWeights button > small {
+    display: none;
+  }
+  .examWeights span small {
+    font-size: 11px;
+  }
+  .examFocus {
+    font-size: 13px;
+    gap: 0 9px;
+  }
+  .examFocus span {
+    color: #66667c;
+  }
+  .examFocus button {
+    font-size: 13px;
+  }
+  .bar strong {
+    display: none;
   }
 }
