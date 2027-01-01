@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { deck, Quiz } from "./Recall";
 import { lessons } from "./data";
-import { Figure } from "./Materials";
+
 import "./style.css";
 import "./bank.css";
 
@@ -21,98 +21,111 @@ const originals = lessons.map(([p, , q], i) => ({
   t: 5,
 }));
 // 提纲页码对应样题主题。第二次课中的其余练习保留原页标记。
-const references = {
-  0: 4,
-  1: 4,
-  2: 4,
-  4: 9,
-  8: 13,
-  9: 11,
-  11: 21,
-  13: 21,
-  14: 21,
-  15: 21,
-};
-const examples = (pages) =>
-  originals.filter((x, i) => pages.includes(references[i]));
+// 仅按第三次课明确点名的第二次课例题归类。其余原题不按难度推断。
+const markedPages = new Set([18, 27]);
 const groups = [
   {
     name: "简答",
     count: "4 题",
     weight: 60,
-    topic: "解释、比较与判定表",
-    items: [...deck.filter((x) => x.t === 1), ...examples([4, 11])],
+    items: deck.filter((x) => x.t === 1),
   },
   {
     name: "问答",
     count: "1 题",
     weight: 30,
-    topic: "状态图、H 图与测试设计",
-    items: examples([9, 13, 21]),
+    items: originals.filter((x) => markedPages.has(lessons[-x.p - 1][0])),
   },
-  { name: "未注明题型", items: originals.filter((x, i) => !references[i]) },
+  {
+    name: "简答或问答",
+    items: originals.filter((x) => !markedPages.has(lessons[-x.p - 1][0])),
+  },
   {
     name: "填空",
     count: "5 个空",
     weight: 10,
-    topic: "课件关键词",
     items: deck.filter((x) => x.t === 0),
   },
 ];
 const questions = groups.flatMap((g) => g.items);
-const formats = groups.filter((g) => g.weight);
+function focus(x) {
+  if (x.p < 0) {
+    const n = lessons[-x.p - 1][0];
+    return (
+      {
+        18: "重点 · 状态图",
+        27: "重点 · 数据流图 → H 图（结构图）",
+        35: "重点 · 分支覆盖",
+        40: "重点 · 等价类",
+        42: "重点 · 边界值",
+        44: "重点 · 边界值",
+        7: "会读图",
+        22: "会读图",
+        25: "重点 · 读图找错",
+        37: "不考 · 基本路径",
+        46: "低优先 · 不考复杂计算",
+        48: "第 10 章 · UML 不要求",
+        3: "模型选择",
+        1: "模型选择",
+        5: "模型选择",
+      }[n] || ""
+    );
+  }
+  if (x.p === 12) return "重点 · 变换流转结构图";
+  if (x.p === 20) return "公式为主 · MTTF 复杂计算不考";
+  if ([5, 6].includes(x.p)) return "重点 · 生命周期与模型";
+  if ([7, 8, 10, 11, 12, 14, 15, 16, 17, 18, 19].includes(x.p))
+    return "重点 · 第 " + (x.p < 10 ? 3 : x.p < 14 ? 4 : 5) + " 章";
+  if (x.p === 2) return "第 1 章 · 只考填空";
+  if (x.p === 30) return "第 11 章 · 只看优缺点";
+  if (x.p === 23 || x.p === 22) return "第 6 章 · 基本概念";
+  return "";
+}
 function ExamInfo({ jump }) {
+  const links = [
+    ["数据流图 → H 图", 8],
+    ["状态图", 4],
+    ["分支覆盖", 11],
+    ["等价类", 13],
+    ["边界值", 14],
+  ];
   return (
     <div className="examInfo" id="exam">
       <div className="examTop">
         <b>期末题型与分值</b>
-        <small>2026 年 12 月 · 复习提纲第 1 页</small>
+        <small>第三次课提纲 · 第 1 页</small>
       </div>
       <div className="examWeights">
-        {formats.map(({ name, count, weight, topic, items }) => (
-          <button key={name} onClick={() => jump(items[0])}>
+        {groups.map((g) => (
+          <button key={g.name} onClick={() => jump(g.items[0])}>
             <span>
-              {name} <small>{count}</small>
+              {g.name} <small>{g.count || "未标题型"}</small>
             </span>
-            <strong>{weight}%</strong>
-            <small>{topic}</small>
+            {g.weight && <strong>{g.weight}%</strong>}
+            <small>
+              {g.weight === 60 || g.weight === 10
+                ? "学长回忆 · 考过原题"
+                : g.weight === 30
+                  ? "去年考过 H 图 · 学长回忆"
+                  : "提纲未标题型"}
+            </small>
           </button>
         ))}
       </div>
       <div className="examFocus">
-        <b>简答和问答共占 90%</b>
-        <span>按提纲样题练习</span>
-        {[
-          ["判定表", 9],
-          ["状态图", 4],
-          ["H 图", 8],
-          ["白盒测试", 11],
-          ["黑盒测试", 14],
-        ].map(([name, i]) => (
-          <button key={i} onClick={() => jump(originals[i])}>
-            {name}
+        <b>优先练习</b>
+        {links.map(([label, i]) => (
+          <button key={label} onClick={() => jump(originals[i])}>
+            {label}
           </button>
         ))}
       </div>
-      <details open={location.hash === "#exam"}>
-        <summary>查看老师的题型说明与样题原页</summary>
-        <p>
-          第三次课提纲第 4、11 页列出模型选择和构造判定表两类简答样题。第
-          9、13、21 页列出状态图、H 图和白盒、黑盒测试设计等问答样题。
-        </p>
-        <p>
-          题库把第二次课的同类例题归入相应题型。老师没有给每道原题指定题型。第
-          21 页明确排除基本路径测试。
-        </p>
-        {[1, 4, 9, 11, 13, 21].map((p) => (
-          <Figure
-            key={p}
-            page={p}
-            book={1}
-            name={"第三次线下课 · 第 " + p + " 页"}
-          />
-        ))}
-      </details>
+      <div className="scopeLine">
+        <b>学长回忆</b>　简答、填空考过原题，去年的问答题考过数据流图转 H 图。
+        <br />
+        <b>老师划重点</b>　第 3–5 章优先。数据流图要会读，状态图、H
+        图和测试用例要会做。填空位置可能变。
+      </div>
     </div>
   );
 }
@@ -194,7 +207,7 @@ function App() {
         : [...(state.favorites || []), card.id],
     });
   }
-  const basis = references[-card.p - 1];
+
   const group = groups.find((g) => g.items.includes(card));
   function renderNumbers(items) {
     return (
@@ -204,7 +217,20 @@ function App() {
           return (
             <button
               key={x.id}
-              title={x.q}
+              title={[
+                x.p === -9 ? "去年考过同类题（学长回忆）" : "",
+                focus(x),
+                x.q,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              data-priority={
+                x.p === -9
+                  ? "past"
+                  : focus(x).startsWith("重点")
+                    ? "high"
+                    : undefined
+              }
               aria-current={index === i ? "true" : undefined}
               aria-label={
                 number(i) +
@@ -259,28 +285,31 @@ function App() {
                 {starred ? "取消收藏" : "收藏本题"}
               </button>
             </div>
+            <div className="levels">
+              {focus(card) && (
+                <span
+                  className={
+                    focus(card).match(/不考|低优先|范围外/)
+                      ? "minor"
+                      : "priority"
+                  }
+                >
+                  {focus(card)}
+                </span>
+              )}
+              {card.p === -9 && (
+                <span className="past">去年考过同类题 · 学长回忆</span>
+              )}
+              {card.p > 0 && [0, 1].includes(card.t) && (
+                <span>学长回忆 · 考过原题</span>
+              )}
+            </div>
             <Quiz
               card={card}
               shown={shown}
               reveal={() => show(!shown)}
               page={page}
-              optional={card.id === "original-12"}
             />
-            {basis && (
-              <details className="examBasis">
-                <summary>
-                  归类依据 · 第三次课提纲第 {basis} 页
-                  {card.p === -1 || card.p === -3 || card.p === -16
-                    ? "（按同类题归入）"
-                    : ""}
-                </summary>
-                <Figure
-                  page={basis}
-                  book={1}
-                  name={"第三次课提纲 · 第 " + basis + " 页"}
-                />
-              </details>
-            )}
             <div className="grade">
               <button
                 data-mark="miss"
@@ -322,6 +351,7 @@ function App() {
         </div>
         <aside className="numbers">
           <h3>答题卡 · {questions.length} 题</h3>
+          <p className="hotTip">橙点标重点，星号标收藏</p>
           <div className="legend">
             <span>✓ 记住 {total("ok")}</span>
             <span>× 不会 {total("miss")}</span>

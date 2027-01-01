@@ -615,3 +615,261 @@
     display: none;
   }
 }
+.examWeights {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.examWeights button:nth-child(3) {
+  background: #f8f4ee;
+  color: #704c30;
+}
+.examWeights button:last-child {
+  background: #f3f4fa;
+  color: #454961;
+}
+.examWeights button span {
+  gap: 6px;
+}
+.examWeights strong {
+  font-size: 25px;
+}
+.examWeights button > small {
+  font-size: 12px;
+}
+.scopeLine {
+  color: #686478;
+  font-size: 13px;
+  margin: 6px 0 3px;
+}
+.practiceCard .levels {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.levels span {
+  color: #51419e;
+  background: #f0edff;
+  padding: 4px 9px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.levels .priority {
+  background: #fff1dd;
+  color: #974a0b;
+}
+.levels .past {
+  background: #ffe9de;
+  color: #a23715;
+  font-weight: 650;
+}
+.levels .minor {
+  color: #626379;
+  background: #eeeef5;
+}
+.numbers .hotTip {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: #747084;
+}
+.numbers .digits button[data-priority]:before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f58c20;
+}
+.numbers .digits button[data-priority="past"] {
+  box-shadow: inset 0 0 0 2px #fa982a;
+}
+.bank .practiceCard .writeArea textarea {
+  width: 100%;
+  min-height: 160px;
+  display: block;
+  font: inherit;
+  line-height: 1.7;
+  resize: vertical;
+  padding: 14px;
+  border: 1px solid #dddce9;
+  border-radius: 12px;
+  background: #fcfcff;
+  margin: 10px 0 15px;
+}
+.bank .writeArea [hidden] {
+  display: none !important;
+}
+.bank .writeArea textarea:focus {
+  outline: 2px solid #7458d0;
+  outline-offset: 1px;
+}
+.bank .writeTabs {
+  display: flex;
+  gap: 6px;
+}
+.writeTabs button {
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #5c536e;
+  background: #f4f2fa;
+}
+.writeTabs [aria-pressed="true"] {
+  background: #6950c9;
+  color: #fff;
+}
+.paper {
+  margin: 12px 0;
+}
+.paper canvas {
+  display: block;
+  background: white;
+}
+.bank .resultBlock > p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.85;
+}
+.bank .resultBlock .sheet img {
+  display: block;
+  width: 100%;
+  max-height: none;
+}
+.bank .practiceCard .grade {
+  margin: 18px 0;
+}
+.bank .practiceCard .reveal {
+  width: 100%;
+  font-weight: 600;
+}
+@media (max-width: 970px) {
+  .examWeights {
+    grid-template-columns: 1fr 1fr;
+  }
+  .examWeights button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 9px;
+    gap: 2px;
+  }
+  .examWeights button > span {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .examWeights strong {
+    font-size: 20px;
+  }
+  .examWeights button > small {
+    display: none;
+  }
+  .examInfo .examTop small {
+    font-size: 11px;
+  }
+  .examFocus {
+    gap: 3px 8px;
+  }
+  .bank .practiceCard .writeArea textarea {
+    min-height: 120px;
+  }
+}
+.bank .practiceCard .reveal:not([aria-expanded="true"]) {
+  background: #6445ca;
+  color: white;
+}
+.bank .practiceCard .reveal[aria-expanded="true"] {
+  color: #5634af;
+  background: #f0ecff;
+}
+.bank .resultBlock .sheet {
+  background: white;
+  color: #32324a;
+}
+.bank .resultBlock .sheet button.enlarge > img {
+  max-height: none;
+  display: block;
+  margin: 0;
+}
+.bank .practiceCard .promptBlock > p {
+  white-space: pre-line;
+}
+.bank .practiceCard .resultBlock > p {
+  white-space: pre-line;
+}
+.examInfo .examWeights button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+}
+.examInfo .examWeights button > small {
+  grid-column: 1/-1;
+}
+.examInfo .examWeights button > strong {
+  grid-column: 2;
+  grid-row: 1;
+}
+.examInfo .scopeLine {
+  font-size: 13px;
+  line-height: 1.8;
+}
+@media (max-width: 600px) {
+  .examInfo .examWeights button {
+    display: flex;
+    gap: 2px;
+  }
+  .examInfo .examWeights button > span {
+    font-size: 15px;
+  }
+  .examInfo .examWeights button > strong {
+    font-size: 21px;
+  }
+  .examInfo .examWeights button span small {
+    font-size: 11px;
+  }
+  .examInfo .examTop small {
+    font-size: 11px;
+  }
+  .examInfo .scopeLine {
+    font-size: 12px;
+  }
+}
+.bank .practiceCard .reveal {
+  background: #6141c9;
+  color: #fff;
+}
+.bank .practiceCard .reveal:hover {
+  background: #5334b3;
+  color: white;
+}
+.bank .practiceCard .reveal[aria-expanded="true"] {
+  color: #5136a1;
+  background: #eeeaff;
+}
+.bank .numbers .digits button {
+  position: relative;
+}
+.bank .numbers .digits [data-priority]:before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  background: #ec8422;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+}
+.bank .numbers .digits [data-priority="past"] {
+  box-shadow: inset 0 0 0 2px #ed8126;
+}
+.bank .practiceCard .resultBlock img {
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+}
+.bank .practiceCard textarea[hidden] {
+  display: none !important;
+}
+.bank .practiceCard textarea {
+  width: 100%;
+  resize: vertical;
+}

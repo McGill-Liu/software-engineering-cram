@@ -1,11 +1,11 @@
 import React from "react";
-import { Draw, drawings } from "./Draw";
-import { Figure, Question, Solution } from "./Materials";
-import { lessons } from "./data";
+import { Pad } from "./Draw";
+import { Figure, Question } from "./Materials";
+
 import source from "./source.json";
 
 const outline = source[1].map((page) => page.split("\n"));
-export const kinds = ["填空", "简答"];
+
 // 保留原题号及本机标记。同页的两个 7 页题按原来的知识点顺序排列。
 const blankPages = [2, 3, 7, 10, 14, 22, 24, 27, 28, 29, 35, 36];
 const blanks = blankPages
@@ -14,7 +14,7 @@ const blanks = blankPages
     const pairs = rows.flatMap((text, i) => {
       if (!text.includes("___") || text.includes("（维护）")) return [];
       const a = rows[i + 1].replace(/^答：/, "").trim();
-      return [{ q: text.replace(/_[_ ]+_/g, "____"), a, p, t: 0 }];
+      return [{ q: text.replace(/_[_ ]+_/g, "____"), a, p, line: i, t: 0 }];
     });
     if (p === 7) [pairs[1], pairs[2]] = [pairs[2], pairs[1]];
     return pairs;
@@ -52,6 +52,7 @@ function sample([p, start, end]) {
   return {
     p,
     q,
+    line: start,
     a: body
       .join("\n")
       .replace(/^答（.*?）[：:]?\s*/gm, "")
@@ -72,10 +73,10 @@ const extra = [
   [33, 8],
 ].map((row, i) => ({
   ...(i === 0 ? { p: row[0], q: row[1], a: row[2] } : sample(row)),
+  line: i === 0 ? 6 : row[1],
   id: "extra-" + i,
   t: i === 0 ? 0 : 1,
 }));
-import { fillNotes, shortNotes, byId } from "./explanations";
 
 export const deck = [
   ...blanks,
@@ -83,141 +84,124 @@ export const deck = [
   ...ranges.map((range, i) => ({ ...sample(range), id: "1-" + (i + 9), t: 1 })),
   ...extra.slice(1),
 ];
-
-const concise = {
-  "1-10":
-    "瀑布模型依次完成各阶段，后一阶段依赖前一阶段的成果。\n快速原型模型先做出能运行的原型，通过用户反馈确定需求。\n增量模型将产品分成若干构件，逐步开发和交付。",
-  "1-22":
-    "假设两类错误被发现的比例相近。植入 Nt 个错误，查出 nt 个植入错误和 n 个原有错误。\n估计原有错误总数 N ≈ Nt × n ÷ nt。\n估计剩余错误数 ≈ N − n。",
-  "extra-2":
-    "设两组各发现 E₁、E₂ 个错误，重复发现 E₀ 个。\n原有错误总数约为 E₁ × E₂ ÷ E₀。\n尚未发现的错误数约为总数减去（E₁ ＋ E₂ − E₀）。",
+// 对照原页按题切分。每个数字是本题在课件正文中的起始行号。
+const splitPages = {
+  2: [4, 6],
+  3: [5, 7],
+  7: [6, 8, 10],
+  10: [7, 9, 11, 13],
+  14: [5, 7, 9, 11],
+  24: [5, 7],
+  36: [5, 7],
+  8: [1, 4],
+  11: [1, 3, 6, 11],
+  15: [1, 3],
+  20: [1, 3],
+  25: [1, 3],
+  33: [1, 8],
 };
-function reference(card) {
-  if (card.p === 16) return outline[15].slice(3, 6).join("\n");
-  if (card.p === 17)
-    return "按数值范围分三类。有效类为 1 至 5 的整数，无效类为小于 1 的整数、大于 5 的整数。\n按输入个数再列两个无效类，即无输入和一次输入两个或更多整数。";
-
-  if (card.t === 0 && card.q.includes("三个模型"))
-    return card.a
-      .split("、")
-      .map((x) => x.split("（")[0])
-      .join("、");
-  if (concise[card.id]) return concise[card.id];
-  return card.a
-    .replace(/^答\s*[：:]\s*/gm, "")
-    .replace(/I\/[0O]/g, "I/O")
+export function segment(card) {
+  const order = splitPages[card.p];
+  if (!order) return null;
+  const slot = order.indexOf(card.line);
+  if (slot < 0) throw Error("课件分题位置错误 " + card.id);
+  return "./slides/by-question/" + card.p + "-" + slot + ".webp";
+}
+const answerPages = {
+  1: [2],
+  3: [4],
+  5: [6],
+  7: [8, 9, 10, 15, 16, 17],
+  18: [19],
+  20: [21],
+  22: [23, 24],
+  25: [26],
+  27: [29],
+  30: [31],
+  32: [33, 34],
+  35: [36],
+  37: [38, 39],
+  40: [41],
+  42: [43],
+  44: [45],
+  46: [47],
+  48: [49],
+  50: [51],
+};
+const diagramOnly = [18, 22, 30, 32];
+const handDraw = [7, 18, 22, 27, 30, 32, 37, 48, 50];
+function originalAnswer(page) {
+  const raw = source[0][page].replace(/^答\s*[：:]?\s*/, "");
+  if (page === 7) return "数据流图见第 8–10 页，E-R 图见第 15–17 页。";
+  if (page === 50) return raw.split(/\s+0\s+1\s+2/)[0];
+  if (page === 27)
+    return (
+      source[0][26]
+        .split("。")
+        .at(-1)
+        .trim()
+        .replace(/\s+然后/, "，然后") + "。"
+    );
+  if (page === 48)
+    return raw
+      .replace(/（.*?）/, "")
+      .replace(/(学生|教师|课程|还可根据)/g, "\n$1")
+      .replace(/(本科生|硕士生|博士生)/g, "\n$1")
+      .trim();
+  if (page === 37)
+    return raw.split(/\s+e\d+e/)[0].replace(/\s+(\d\.)/g, "\n$1");
+  if (page === 46)
+    return raw.replace(/。\s*/g, "。\n").replace(/\s*（2）/, "\n（2）");
+  if (page === 42)
+    return raw
+      .replace(/\s*（(\d+)）/g, "\n（$1）")
+      .replace(/\s+(三个等价类|有效等价类|测试数据|（1）)/g, "\n$1")
+      .replace(/。\s+/g, "。\n");
+  return raw
     .replace(
-      /(?:\n|^)(?:也可能是具体数据|参考第2次|参见第2次|计算方法如下).*$/gm,
-      "",
+      /\s*(特别注意|理由|使两个|输入少于|输入多于|输入恰好|测试数据|应该使用|可根据|还可以|不选|选用|可分为|校内电话号码=|校外电话号码=|本市号码=|外地号码=)/g,
+      "\n$1",
     )
-    .replace(/（(?:也可|也可用|其[他它]).*?）/g, "")
-    .replace(/\n(优点|缺点)[：:]?\n/g, "\n$1　")
-    .replace(
-      /\n(瀑布模型|增量式|非增量式|自顶向下集成|自底向上集成)\n/g,
-      "\n$1　",
-    )
+    .replace(/；\s*/g, "；\n")
+    .replace(/。\s+/g, "。\n")
     .trim();
 }
-
-function Parts({ items }) {
-  const [selected, choose] = React.useState(0);
-  if (!items.length) return null;
+function Answer({ card, page }) {
+  const original = card.p < 0;
+  const text = original ? originalAnswer(page) : card.a;
+  const file = original ? null : segment(card);
   return (
-    <div className="tutor">
-      {items.length > 1 && (
-        <div className="parts">
-          {items.map((x, i) => (
-            <button
-              key={x.id}
-              aria-pressed={i === selected}
-              onClick={() => choose(i)}
-            >
-              {x.q.split(/·/).at(-1).trim()}
-            </button>
-          ))}
-        </div>
+    <div className="resultBlock">
+      <h3>参考答案</h3>
+      {(!original || !diagramOnly.includes(page)) && (
+        <p>
+          {text
+            .replace(/^答[（(].*?[）)][：:]?\s*/, "")
+            .replace(/^答[：:]\s*/gm, "")
+            .replace(/I\/0/g, "I/O")
+            .replace(/也可能是具体数据.*$/gm, "")
+            .trim()}
+        </p>
       )}
-      <Draw key={items[selected].id} card={items[selected]} shown />
+      {original ? (
+        answerPages[page].map((p) => <Figure key={p} page={p} />)
+      ) : (
+        <Figure
+          page={page}
+          book={1}
+          file={file || undefined}
+          name={"复习提纲 · 第 " + page + " 页" + (file ? "（本题截图）" : "")}
+        />
+      )}
     </div>
   );
 }
-function Worked({ index, page, shown }) {
-  const steps = drawings.filter((x) => x.p === -index - 1);
-  const [guided, start] = React.useState(false);
-  const physical = { 25: 221157, 27: 746672, 50: 782166 };
-  return (
-    <>
-      <Question n={page} pic={physical[page]} />
-      {steps.length > 0 && !shown && (
-        <>
-          <button
-            className="tutorToggle"
-            aria-expanded={guided}
-            onClick={() => start(!guided)}
-          >
-            {guided ? "收起画图提示" : "需要提示？跟着画"}
-          </button>
-        </>
-      )}
-      {steps.length > 0 && (
-        <div hidden={shown || !guided}>
-          <Parts items={steps} />
-        </div>
-      )}
-    </>
+export function Quiz({ card, shown, reveal, page }) {
+  const [text, write] = React.useState(
+    () => localStorage.getItem("se.draft." + card.id) || "",
   );
-}
-function WorkedAnswer({ index, page }) {
-  const lesson = lessons[index];
-  const steps = drawings.filter((x) => x.p === -index - 1);
-  const end = (lessons[index + 1]?.[0] || 52) - 1;
-  const calc = {
-    46: lesson[7].split("\n").slice(0, 3),
-    50: lesson[7].split("\n").slice(0, 2),
-    35: lesson[7].split("\n").slice(0, 2),
-  };
-  return (
-    <>
-      <div className="resultBlock">
-        <h3>参考答案</h3>
-        <Solution
-          n={page}
-          answer={lesson[7]}
-          ansPic={{ 7: 175759, 18: 193805, 32: 760381 }[page]}
-        />
-      </div>
-      <div className="reasonBlock">
-        <h3>解析</h3>
-        <p>{lesson[6]}</p>
-        {calc[page]?.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
-        {steps.length > 0 && <Parts items={steps} />}
-        <p className="caution">
-          <b>易错点　</b>
-          {lesson[8]}
-        </p>
-        <details>
-          <summary>基础概念与例子</summary>
-          <p>{lesson[4]}</p>
-          <p>{lesson[5]}</p>
-        </details>
-        <details>
-          <summary>
-            对照课件原页 · 第 {page}–{end} 页
-          </summary>
-          {Array.from({ length: end - page + 1 }, (_, i) => (
-            <Figure key={i} page={page + i} />
-          ))}
-        </details>
-      </div>
-    </>
-  );
-}
-export function Quiz({ card, shown, reveal, page, optional }) {
-  const explanation =
-    byId[card.id] ||
-    (card.t === 0 ? fillNotes[+card.id.split("-")[1]] : shortNotes[page]);
+  const [pen, draw] = React.useState(false);
+  const canDraw = card.p < 0 && handDraw.includes(page);
   return (
     <>
       <div className="promptBlock">
@@ -227,45 +211,50 @@ export function Quiz({ card, shown, reveal, page, optional }) {
             第{card.p < 0 ? "二" : "三"}次线下课 · 第 {page} 页
           </small>
         </div>
-        {optional && <small>选做 · 提纲第 21 页排除基本路径测试</small>}
-        {card.p > 0 ? (
+        {card.p < 0 ? (
+          <Question
+            n={page}
+            pic={{ 25: 221157, 27: 746672, 50: 782166 }[page]}
+          />
+        ) : (
           <h2>
             {card.q
               .replace(/类-?&-?对象/g, "类与对象")
-              .replaceAll("模 块", "模块")
-              .replace(/\s+）/g, "）")}
+              .replaceAll("模 块", "模块")}
           </h2>
-        ) : (
-          <Worked index={-card.p - 1} page={page} shown={shown} />
         )}
       </div>
-      <details className="draft">
-        <summary>我的作答</summary>
+      <div className="writeArea">
+        {canDraw && (
+          <div className="writeTabs">
+            <button aria-pressed={!pen} onClick={() => draw(false)}>
+              文字作答
+            </button>
+            <button aria-pressed={pen} onClick={() => draw(true)}>
+              手绘作答
+            </button>
+          </div>
+        )}
         <textarea
-          aria-label="我的作答"
-          placeholder="在这里写答案，切题后清空"
+          aria-label="我的答案"
+          hidden={pen}
+          value={text}
+          onChange={(e) => {
+            write(e.target.value);
+            localStorage.setItem("se.draft." + card.id, e.target.value);
+          }}
+          placeholder="在这里写下你的答案"
         />
-      </details>
-      <button aria-expanded={shown} className="primary reveal" onClick={reveal}>
-        {shown ? "收起答案和解析" : "查看答案和解析"}
+        {canDraw && (
+          <div hidden={!pen}>
+            <Pad />
+          </div>
+        )}
+      </div>
+      <button className="primary reveal" aria-expanded={shown} onClick={reveal}>
+        {shown ? "收起答案" : "揭露答案"}
       </button>
-      {shown && card.p < 0 && <WorkedAnswer page={page} index={-card.p - 1} />}
-      {shown && card.p > 0 && (
-        <>
-          <div className="resultBlock">
-            <h3>参考答案</h3>
-            <p>{reference(card)}</p>
-          </div>
-          <div className="reasonBlock">
-            <h3>解析</h3>
-            <p>{explanation}</p>
-            <details>
-              <summary>对照提纲原页 · 第 {page} 页</summary>
-              <Figure page={page} book={1} />
-            </details>
-          </div>
-        </>
-      )}
+      {shown && <Answer card={card} page={page} />}
     </>
   );
 }
