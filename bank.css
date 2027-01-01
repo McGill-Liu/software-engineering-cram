@@ -514,11 +514,11 @@
   padding: 11px 16px;
   border: 1px solid transparent;
 }
-.examWeights button:nth-child(2) {
+.examWeights button:nth-child(1) {
   background: #eee9ff;
   color: #5c39bf;
 }
-.examWeights button:nth-child(3) {
+.examWeights button:nth-child(2) {
   background: #e6f6f0;
   color: #126450;
 }

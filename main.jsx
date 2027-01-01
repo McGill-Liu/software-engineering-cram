@@ -8,7 +8,7 @@ import {
   X,
   Star,
 } from "lucide-react";
-import { deck, kinds, Quiz } from "./Recall";
+import { deck, Quiz } from "./Recall";
 import { lessons } from "./data";
 import { Figure } from "./Materials";
 import "./style.css";
@@ -20,36 +20,48 @@ const originals = lessons.map(([p, , q], i) => ({
   q,
   t: 5,
 }));
-const questions = [...deck, ...originals];
-const groups = [...kinds, "第二次课原题（含问答）"].map((name, i) => ({
-  name,
-  items: questions.filter((x) => x.t === [0, 1, 5][i]),
-}));
-const formats = [
-  {
-    name: "填空",
-    count: "5 个空",
-    weight: 10,
-    topic: "课件关键词",
-    start: "0-0",
-  },
+// 提纲页码对应样题主题。第二次课中的其余练习保留原页标记。
+const references = {
+  0: 4,
+  1: 4,
+  2: 4,
+  4: 9,
+  8: 13,
+  9: 11,
+  11: 21,
+  13: 21,
+  14: 21,
+  15: 21,
+};
+const examples = (pages) =>
+  originals.filter((x, i) => pages.includes(references[i]));
+const groups = [
   {
     name: "简答",
     count: "4 题",
     weight: 60,
-    topic: "概念、比较与步骤",
-    start: "1-9",
+    topic: "解释、比较与判定表",
+    items: [...deck.filter((x) => x.t === 1), ...examples([4, 11])],
   },
   {
     name: "问答",
     count: "1 题",
     weight: 30,
-    topic: "画图与测试设计",
-    start: "original-4",
+    topic: "状态图、H 图与测试设计",
+    items: examples([9, 13, 21]),
+  },
+  { name: "未注明题型", items: originals.filter((x, i) => !references[i]) },
+  {
+    name: "填空",
+    count: "5 个空",
+    weight: 10,
+    topic: "课件关键词",
+    items: deck.filter((x) => x.t === 0),
   },
 ];
+const questions = groups.flatMap((g) => g.items);
+const formats = groups.filter((g) => g.weight);
 function ExamInfo({ jump }) {
-  const practice = (id) => jump(questions.find((item) => item.id === id));
   return (
     <div className="examInfo" id="exam">
       <div className="examTop">
@@ -57,8 +69,8 @@ function ExamInfo({ jump }) {
         <small>2026 年 12 月 · 复习提纲第 1 页</small>
       </div>
       <div className="examWeights">
-        {formats.map(({ name, count, weight, topic, start }) => (
-          <button key={name} onClick={() => practice(start)}>
+        {formats.map(({ name, count, weight, topic, items }) => (
+          <button key={name} onClick={() => jump(items[0])}>
             <span>
               {name} <small>{count}</small>
             </span>
@@ -85,10 +97,14 @@ function ExamInfo({ jump }) {
       <details open={location.hash === "#exam"}>
         <summary>查看老师的题型说明与样题原页</summary>
         <p>
-          提纲第 11 页把判定表列为简答。第 9、13、21 页把状态图、H
-          图和测试设计列为问答样题。第 21 页明确排除基本路径测试。
+          第三次课提纲第 4、11 页列出模型选择和构造判定表两类简答样题。第
+          9、13、21 页列出状态图、H 图和白盒、黑盒测试设计等问答样题。
         </p>
-        {[1, 9, 11, 13, 21].map((p) => (
+        <p>
+          题库把第二次课的同类例题归入相应题型。老师没有给每道原题指定题型。第
+          21 页明确排除基本路径测试。
+        </p>
+        {[1, 4, 9, 11, 13, 21].map((p) => (
           <Figure
             key={p}
             page={p}
@@ -178,6 +194,7 @@ function App() {
         : [...(state.favorites || []), card.id],
     });
   }
+  const basis = references[-card.p - 1];
   const group = groups.find((g) => g.items.includes(card));
   function renderNumbers(items) {
     return (
@@ -231,7 +248,7 @@ function App() {
           <section className="practiceCard" key={card.id}>
             <div className="between cardTop">
               <b>
-                {kinds[card.t] || group.name} · 第 {number(index)} 题
+                {group.name} · 第 {number(index)} 题
               </b>
               <button
                 className="starToggle"
@@ -249,6 +266,21 @@ function App() {
               page={page}
               optional={card.id === "original-12"}
             />
+            {basis && (
+              <details className="examBasis">
+                <summary>
+                  归类依据 · 第三次课提纲第 {basis} 页
+                  {card.p === -1 || card.p === -3 || card.p === -16
+                    ? "（按同类题归入）"
+                    : ""}
+                </summary>
+                <Figure
+                  page={basis}
+                  book={1}
+                  name={"第三次课提纲 · 第 " + basis + " 页"}
+                />
+              </details>
+            )}
             <div className="grade">
               <button
                 data-mark="miss"
@@ -298,7 +330,9 @@ function App() {
           {groups.map((g) => (
             <div key={g.name}>
               <h4>
-                {g.name} <small>{g.items.length} 题</small>
+                {g.name}
+                {g.weight ? " · " + g.weight + "%" : ""}{" "}
+                <small>练习 {g.items.length} 题</small>
               </h4>
               {renderNumbers(g.items)}
             </div>
