@@ -1002,3 +1002,92 @@
     font-size: 13px;
   }
 }
+.sheetHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.sheetHead h3,
+.sheetHead .leaveCore {
+  margin: 0;
+}
+.numbers .sheetHead .leaveCore {
+  font-size: 13px;
+  color: #6443bf;
+  white-space: nowrap;
+}
+.keyGuide {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: 8px 5px;
+  font-size: 12px;
+  color: #555368;
+  line-height: 1.5;
+}
+.keyGuide span,
+.markKey span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.keyGuide i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 4px;
+  font-style: normal;
+}
+.keyCore {
+  border: 2px solid #ef7f2e;
+}
+.keyNow {
+  border: 2px solid #7555de;
+}
+.keyGuide .keyDot:after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #e87519;
+  border-radius: 50%;
+}
+.keyGuide .keyStar {
+  color: #ad6800;
+  font-size: 16px;
+  line-height: 14px;
+}
+.markKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 12px 0 16px;
+}
+.markKey span {
+  flex: 1;
+  justify-content: center;
+  background: #f1f2f8;
+  color: #504f63;
+  font-weight: 600;
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 6px 3px;
+}
+.markKey [data-mark="ok"] {
+  background: #cef5e2;
+  color: #006644;
+}
+.markKey [data-mark="miss"] {
+  background: #ffdcde;
+  color: #ac1e31;
+}
+.bank
+  .numbers
+  .digits
+  button[data-core]:not([data-mark="ok"]):not([data-mark="miss"]) {
+  background: #f1f2f8;
+  color: #863309;
+}

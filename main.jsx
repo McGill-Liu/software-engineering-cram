@@ -180,13 +180,20 @@ function load() {
   );
   return { ...state, cards, favorites, current: canonical(state.current) };
 }
+const coreHash =
+  location.hash === "#priority" || location.hash.startsWith("#priority/");
 function App() {
   const [state, set] = useState(load);
   const [index, select] = useState(() => {
-    if (location.hash === "#priority")
+    if (coreHash) {
+      const direct = priority.find(
+        (x) => location.hash === "#priority/" + x.id,
+      );
+      if (direct) return questions.indexOf(direct);
       return questions.indexOf(
         priority.find((x) => state.cards[x.id] !== "ok") || priority[0],
       );
+    }
     const i = questions.findIndex(
       (x) => x.id === canonical(location.hash.slice(1)),
     );
@@ -213,9 +220,14 @@ function App() {
     localStorage.seV1 = JSON.stringify(next);
     set(next);
   }
-  const [coreOnly, setCoreOnly] = useState(location.hash === "#priority");
+  const [coreOnly, setCoreOnly] = useState(coreHash);
   const sequence = coreOnly ? priority : questions;
   const place = sequence.indexOf(card);
+  const visibleGroups = groups
+    .map((g) => ({ ...g, items: g.items.filter((x) => sequence.includes(x)) }))
+    .filter((g) => g.items.length);
+  const tally = (key) =>
+    sequence.filter((x) => state.cards[x.id] === key).length;
   function switchMode() {
     if (coreOnly) {
       history.replaceState(null, "", "#" + card.id);
@@ -225,11 +237,13 @@ function App() {
     const next =
       priority.find((x) => state.cards[x.id] !== "ok") || priority[0];
     setCoreOnly(true);
-    jump(next);
+    jump(next, true);
   }
-  function jump(x) {
+  function jump(x, stayInCore = coreOnly) {
     if (!x) return;
-    if (!chapterOf(x)) setCoreOnly(false);
+    const scoped = stayInCore && !!chapterOf(x);
+    setCoreOnly(scoped);
+    history.replaceState(null, "", scoped ? "#priority/" + x.id : "#" + x.id);
     if (x === card) {
       document.querySelector(".practiceCard").scrollIntoView();
       return;
@@ -237,13 +251,13 @@ function App() {
     select(questions.indexOf(x));
     show(false);
     save({ current: x.id });
-    history.replaceState(null, "", "#" + x.id);
+
     document.querySelector(".practiceCard").scrollIntoView({ block: "start" });
   }
   function rate(status) {
     save({ cards: { ...state.cards, [card.id]: status }, current: card.id });
   }
-  const favorites = questions.filter((x) => state.favorites?.includes(x.id));
+  const favorites = sequence.filter((x) => state.favorites?.includes(x.id));
   const starred = favorites.includes(card);
   function toggleFavorite() {
     save({
@@ -264,7 +278,11 @@ function App() {
               key={x.id}
               title={[focus(x), x.q].filter(Boolean).join(" · ")}
               data-core={chapterOf(x) || undefined}
-              data-priority={focus(x).startsWith("重点") ? "high" : undefined}
+              data-priority={
+                !!chapterOf(x) || focus(x).startsWith("重点")
+                  ? "high"
+                  : undefined
+              }
               aria-current={index === i ? "true" : undefined}
               aria-label={
                 priorityTitle(x) +
@@ -408,33 +426,54 @@ function App() {
           </section>
         </div>
         <aside className="numbers">
-          <h3>答题卡 · {questions.length} 题</h3>
-          <p className="hotTip">
-            <i aria-hidden="true" />
-            橙框为第 3–5 章核心题　★ 收藏
-          </p>
-          {coreOnly && (
-            <button className="leaveCore" onClick={switchMode}>
-              重点练习 · 返回全部题目
-            </button>
-          )}
-          <div className="legend">
-            <span>✓ 记住 {total("ok")}</span>
-            <span>× 不会 {total("miss")}</span>
-            <small>未标 {questions.length - total("ok") - total("miss")}</small>
+          <div className="sheetHead">
+            <h3>
+              {coreOnly ? "重点答题卡" : "答题卡"} · {sequence.length} 题
+            </h3>
+            {coreOnly && (
+              <button className="leaveCore" onClick={switchMode}>
+                显示全部 {questions.length} 题
+              </button>
+            )}
           </div>
-          {groups.map((g) => (
+          <div className="keyGuide" aria-label="题号标记说明">
+            <span>
+              <i className="keyCore" />
+              橙框 · 第 3–5 章核心题
+            </span>
+            <span>
+              <i className="keyNow" />
+              紫框 · 当前题
+            </span>
+            <span>
+              <i className="keyDot" />
+              橙点 · 复习重点
+            </span>
+            <span>
+              <i className="keyStar">★</i>已收藏
+            </span>
+          </div>
+          <div className="markKey">
+            <span data-mark="ok">绿底 · 记住 {tally("ok")}</span>
+            <span data-mark="miss">红底 · 不会 {tally("miss")}</span>
+            <span>
+              灰底 · 未标 {sequence.length - tally("ok") - tally("miss")}
+            </span>
+          </div>
+          {visibleGroups.map((g) => (
             <div key={g.name}>
               <h4>
                 {g.name}
-                {g.weight ? " · " + g.weight + "%" : ""}{" "}
+                {!coreOnly && g.weight ? " · " + g.weight + "%" : ""}{" "}
                 <small>练习 {g.items.length} 题</small>
               </h4>
               {renderNumbers(g.items)}
             </div>
           ))}
           <div className="starList">
-            <h3>收藏题号 · {favorites.length} 题</h3>
+            <h3>
+              {coreOnly ? "重点收藏" : "收藏题号"} · {favorites.length} 题
+            </h3>
             {favorites.length ? (
               renderNumbers(favorites)
             ) : (
